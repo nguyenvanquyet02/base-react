@@ -1,0 +1,12 @@
+# Cấu hình pnpm (từ pnpm 11, các setting nằm ở đây thay vì .npmrc)
+
+# Quy tắc của dự án: ghim version chính xác, nâng cấp qua Renovate
+saveExact: true
+
+# Từ chối cài đặt nếu Node/pnpm không khớp trường "engines"
+engineStrict: true
+
+# tsconfck (phụ thuộc gián tiếp của steiger) khai báo peer TypeScript 5 nhưng chạy tốt với 6
+peerDependencyRules:
+  allowedVersions:
+    'tsconfck>typescript': '6'

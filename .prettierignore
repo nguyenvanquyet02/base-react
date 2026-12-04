@@ -1,0 +1,13 @@
+dist
+coverage
+playwright-report
+test-results
+pnpm-lock.yaml
+
+# file sinh tự động
+src/app/routeTree.gen.ts
+src/shared/api/generated
+public/mockServiceWorker.js
+
+# tài liệu kế hoạch giữ nguyên định dạng gốc
+docs/PLAN.md
