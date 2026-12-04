@@ -1,3 +1,8 @@
+import { dashboardMessages } from '@/pages/dashboard';
+import { errorPagesMessages } from '@/pages/errors';
+
+import { navigationMessages } from '@/widgets/app-sidebar';
+
 import { commonMessages, errorMessages, type Language, validationMessages } from '@/shared/i18n';
 
 type NamespaceMessages = Record<string, Record<Language, unknown>>;
@@ -17,4 +22,7 @@ export const resources = buildResources({
   common: commonMessages,
   errors: errorMessages,
   validation: validationMessages,
+  errorPages: errorPagesMessages,
+  dashboard: dashboardMessages,
+  navigation: navigationMessages,
 });

@@ -1,9 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { RouterProvider } from '@tanstack/react-router';
 
 import { AppProviders } from '@/app/providers/app-providers';
 import { queryClient } from '@/app/providers/query-client';
 import { resources } from '@/app/providers/resources';
+import { createAppRouter } from '@/app/providers/router';
 
 import { env } from '@/shared/config';
 import { initI18n } from '@/shared/i18n';
@@ -28,7 +30,7 @@ async function bootstrap(): Promise<void> {
   createRoot(container).render(
     <StrictMode>
       <AppProviders queryClient={queryClient}>
-        <main>{env.APP_NAME}</main>
+        <RouterProvider router={createAppRouter({ queryClient })} />
       </AppProviders>
     </StrictMode>,
   );

@@ -3,6 +3,7 @@ import { rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
@@ -28,7 +29,18 @@ export default defineConfig(({ mode }) => {
   const proxyTarget = loadEnv(mode, fromRoot('.'), 'VITE_').VITE_PROXY_TARGET;
 
   return {
-    plugins: [react(), tailwindcss(), removeMockWorker()],
+    plugins: [
+      // Phải đứng trước plugin react
+      tanstackRouter({
+        target: 'react',
+        autoCodeSplitting: true,
+        routesDirectory: './src/app/routes',
+        generatedRouteTree: './src/app/routeTree.gen.ts',
+      }),
+      react(),
+      tailwindcss(),
+      removeMockWorker(),
+    ],
     resolve: {
       alias: {
         '@': fromRoot('./src'),
