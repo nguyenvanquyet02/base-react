@@ -2,6 +2,8 @@ import { Link, useLocation } from '@tanstack/react-router';
 import { ShieldCheckIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { usePermissionCheck } from '@/entities/session';
+
 import { env, ROUTES } from '@/shared/config';
 import {
   Sidebar,
@@ -28,6 +30,8 @@ export function AppSidebar() {
   const { t } = useTranslation('navigation');
   const pathname = useLocation({ select: (location) => location.pathname });
   const { setOpenMobile } = useSidebar();
+  const can = usePermissionCheck();
+  const items = NAVIGATION.filter((item) => !item.permission || can(item.permission));
 
   return (
     <Sidebar collapsible="icon">
@@ -42,7 +46,7 @@ export function AppSidebar() {
           <SidebarGroupLabel>{t('groupLabel')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {NAVIGATION.map((item) => (
+              {items.map((item) => (
                 <SidebarMenuItem key={item.to}>
                   <SidebarMenuButton
                     asChild

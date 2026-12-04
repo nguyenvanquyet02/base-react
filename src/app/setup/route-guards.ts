@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { type ParsedLocation, redirect } from '@tanstack/react-router';
+import { type MakeRouteMatchUnion, type ParsedLocation, redirect } from '@tanstack/react-router';
 
-import { sessionQueries } from '@/entities/session';
+import { hasPermission, sessionQueries } from '@/entities/session';
 
 import { toAppError, tokenStore } from '@/shared/api';
 import { ROUTES } from '@/shared/config';
@@ -9,10 +9,11 @@ import { ROUTES } from '@/shared/config';
 type GuardArgs = {
   context: { queryClient: QueryClient };
   location: ParsedLocation;
+  /** Mọi route đang khớp, gồm cả route con */
+  matches: MakeRouteMatchUnion[];
 };
 
-/** Khu vực đã đăng nhập: chưa có phiên thì sang trang đăng nhập, kèm đường quay lại. */
-export async function requireSession({ context, location }: GuardArgs) {
+async function loadCurrentUser({ context, location }: GuardArgs) {
   const toLogin = () =>
     redirect({
       to: ROUTES.login,
@@ -29,6 +30,20 @@ export async function requireSession({ context, location }: GuardArgs) {
     if (toAppError(error).status === 401) throw toLogin();
     throw error;
   }
+}
+
+/**
+ * Guard chung của khu vực đã đăng nhập: chưa có phiên thì sang trang đăng nhập; route con
+ * khai báo `staticData.permission` mà tài khoản không có thì sang /403.
+ */
+export async function requireSession(args: GuardArgs) {
+  const user = await loadCurrentUser(args);
+  const required = args.matches.flatMap((match) => match.staticData.permission ?? []);
+
+  if (!hasPermission(user.permissions, required)) {
+    throw redirect({ to: ROUTES.forbidden, replace: true });
+  }
+  return user;
 }
 
 /** Trang đăng nhập: đã có phiên thì đi thẳng vào trong. */
