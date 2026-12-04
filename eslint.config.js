@@ -25,6 +25,8 @@ const boundaryElements = [
       : { type: layer, pattern: `src/${layer}`, partialMatch: false },
   ),
   { type: 'mocks', pattern: 'mocks', partialMatch: false },
+  // tiện ích dùng chung cho test
+  { type: 'tests', pattern: 'tests', partialMatch: false },
 ];
 
 const boundaryPolicies = [
@@ -44,7 +46,10 @@ const boundaryPolicies = [
   },
   // fake backend: chỉ app (bật mock khi dev) và file test được dùng
   { from: { element: { type: 'app' } }, allow: { to: { element: { type: 'mocks' } } } },
-  { from: { file: { categories: 'test' } }, allow: { to: { element: { type: 'mocks' } } } },
+  {
+    from: { file: { categories: 'test' } },
+    allow: { to: { element: { types: ['mocks', 'tests'] } } },
+  },
   {
     from: { element: { type: 'mocks' } },
     allow: { to: { element: { types: ['mocks', 'shared'] } } },
@@ -115,6 +120,11 @@ const SYNTAX = {
   colorInTemplate: {
     selector: `TemplateElement[value.raw=/${HARDCODED_COLOR}/]`,
     message: COLOR_MESSAGE,
+  },
+  zodNamedImport: {
+    selector:
+      "ImportDeclaration[source.value='zod'] > :matches(ImportSpecifier[imported.name='z'], ImportDefaultSpecifier)",
+    message: "Dùng `import * as z from 'zod'` để bundler loại được phần không dùng.",
   },
   viteEnvAccess: {
     selector: 'MemberExpression[object.object.type="MetaProperty"][property.name=/^VITE_/]',
@@ -200,7 +210,7 @@ export default defineConfig([
     plugins: { boundaries, 'check-file': checkFile },
     settings: {
       'import/resolver': { typescript: { project: './tsconfig.app.json' } },
-      'boundaries/include': ['src/**/*', 'mocks/**/*'],
+      'boundaries/include': ['src/**/*', 'mocks/**/*', 'tests/**/*'],
       'boundaries/elements': boundaryElements,
       'boundaries/files': [{ pattern: '**/*.test.{ts,tsx}', category: 'test' }],
     },
@@ -215,6 +225,7 @@ export default defineConfig([
       ],
       ...restrictedSyntax(
         SYNTAX.defaultExport,
+        SYNTAX.zodNamedImport,
         SYNTAX.colorInString,
         SYNTAX.colorInTemplate,
         SYNTAX.viteEnvAccess,
@@ -236,7 +247,7 @@ export default defineConfig([
   // Nơi duy nhất được đọc import.meta.env
   {
     files: ['src/shared/config/**'],
-    rules: restrictedSyntax(SYNTAX.defaultExport),
+    rules: restrictedSyntax(SYNTAX.defaultExport, SYNTAX.zodNamedImport),
   },
 
   /* Import bị cấm theo vị trí (các block sau ghi đè block trước) */
@@ -270,6 +281,7 @@ export default defineConfig([
       '@typescript-eslint/restrict-template-expressions': 'off',
       '@typescript-eslint/no-unnecessary-condition': 'off',
       '@typescript-eslint/no-confusing-void-expression': 'off',
+      eqeqeq: 'off',
     },
   },
   // File route export `Route` chứ không export component

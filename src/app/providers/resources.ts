@@ -1,0 +1,20 @@
+import { commonMessages, errorMessages, type Language, validationMessages } from '@/shared/i18n';
+
+type NamespaceMessages = Record<string, Record<Language, unknown>>;
+
+function buildResources<TNamespaces extends NamespaceMessages>(namespaces: TNamespaces) {
+  const pick = (language: Language) =>
+    Object.fromEntries(Object.entries(namespaces).map(([name, value]) => [name, value[language]]));
+
+  return {
+    vi: pick('vi') as { [Name in keyof TNamespaces]: TNamespaces[Name]['vi'] },
+    en: pick('en') as { [Name in keyof TNamespaces]: TNamespaces[Name]['en'] },
+  };
+}
+
+/** Mỗi slice có bản dịch thì thêm một dòng ở đây; key của `t()` được kiểm tra type theo bảng này. */
+export const resources = buildResources({
+  common: commonMessages,
+  errors: errorMessages,
+  validation: validationMessages,
+});

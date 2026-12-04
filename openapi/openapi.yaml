@@ -1,0 +1,254 @@
+openapi: 3.1.0
+info:
+  title: Base Admin API (hợp đồng giả định)
+  version: 0.1.0
+  description: |
+    Hợp đồng mà frontend đang giả định, dùng để sinh type (`pnpm gen:api`) và viết mock.
+    Backend cần xác nhận hoặc thay file này bằng Swagger thật.
+
+    **Cookie refresh token** do server đặt: `HttpOnly; Secure; SameSite=Strict; Path=/api/auth`.
+    Nếu FE và BE khác site: `SameSite=None; Secure`, CORS `credentials: true` với origin whitelist,
+    và `/auth/refresh` phải từ chối request thiếu header `X-Requested-With` (chống CSRF).
+
+    **Refresh token rotation:** mỗi lần refresh cấp cookie mới, phát hiện dùng lại token cũ.
+
+    **Mã lỗi:** 401 = access token thiếu hoặc hết hạn (frontend sẽ refresh).
+    403 = đã đăng nhập nhưng không đủ quyền (frontend KHÔNG refresh).
+servers:
+  - url: /api
+
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Đăng nhập thành công, đặt cookie refresh token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /auth/refresh:
+    post:
+      operationId: refresh
+      security:
+        - refreshCookie: []
+      responses:
+        '200':
+          description: Access token mới, cookie refresh được xoay vòng
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /auth/logout:
+    post:
+      operationId: logout
+      security:
+        - refreshCookie: []
+      responses:
+        '204': { description: Đã thu hồi refresh token và xoá cookie }
+
+  /me:
+    get:
+      operationId: getMe
+      responses:
+        '200':
+          description: Người dùng hiện tại và quyền
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CurrentUser' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /users:
+    get:
+      operationId: listUsers
+      parameters:
+        - { name: page, in: query, required: true, schema: { type: integer, minimum: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            required: true,
+            schema: { type: integer, enum: [10, 20, 50, 100] },
+          }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/UserStatus' } }
+        - { name: sortBy, in: query, schema: { type: string, enum: [createdAt, name, email] } }
+        - { name: sortOrder, in: query, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        '200':
+          description: Một trang người dùng
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserListResponse' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserInput' }
+      responses:
+        '201':
+          description: Đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /users/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getUser
+      responses:
+        '200':
+          description: Chi tiết người dùng
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserPatch' }
+      responses:
+        '200':
+          description: Đã cập nhật
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: deleteUser
+      responses:
+        '204': { description: Đã xoá }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+    refreshCookie: { type: apiKey, in: cookie, name: refresh_token }
+
+  responses:
+    Error:
+      description: Lỗi theo format chung
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, examples: [VALIDATION_ERROR] }
+        message: { type: string, description: Đã bản địa hoá theo header Accept-Language }
+        fieldErrors:
+          type: object
+          description: Lỗi theo tên field của request
+          additionalProperties: { type: string }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+
+    TokenResponse:
+      type: object
+      required: [accessToken, expiresIn]
+      properties:
+        accessToken: { type: string }
+        expiresIn: { type: integer, description: Số giây còn hiệu lực }
+
+    Permission:
+      type: string
+      enum: [user.read, user.create, user.update, user.delete]
+
+    CurrentUser:
+      type: object
+      required: [id, fullName, email, permissions]
+      properties:
+        id: { type: string }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        permissions:
+          type: array
+          items: { $ref: '#/components/schemas/Permission' }
+
+    UserRole:
+      type: string
+      enum: [admin, manager, staff]
+
+    UserStatus:
+      type: string
+      enum: [active, inactive]
+
+    User:
+      type: object
+      required: [id, fullName, email, role, status, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        role: { $ref: '#/components/schemas/UserRole' }
+        status: { $ref: '#/components/schemas/UserStatus' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    UserInput:
+      type: object
+      required: [fullName, email, role, status]
+      properties:
+        fullName: { type: string, minLength: 2, maxLength: 100 }
+        email: { type: string, format: email }
+        role: { $ref: '#/components/schemas/UserRole' }
+        status: { $ref: '#/components/schemas/UserStatus' }
+
+    UserPatch:
+      type: object
+      properties:
+        fullName: { type: string, minLength: 2, maxLength: 100 }
+        email: { type: string, format: email }
+        role: { $ref: '#/components/schemas/UserRole' }
+        status: { $ref: '#/components/schemas/UserStatus' }
+
+    PageMeta:
+      type: object
+      required: [page, pageSize, total]
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+
+    UserListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/User' }
+        meta: { $ref: '#/components/schemas/PageMeta' }

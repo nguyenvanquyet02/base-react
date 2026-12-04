@@ -10,3 +10,5 @@ engineStrict: true
 peerDependencyRules:
   allowedVersions:
     'tsconfck>typescript': '6'
+    # openapi-typescript khai báo peer TypeScript 5, đã kiểm tra chạy được với 6
+    'openapi-typescript>typescript': '6'

@@ -1,0 +1,8 @@
+/** Đường dẫn dùng ở nơi không có `Link` có type (config menu, redirect...). */
+export const ROUTES = {
+  home: '/',
+  login: '/login',
+  forbidden: '/403',
+  users: '/users',
+  userNew: '/users/new',
+} as const;

@@ -1,19 +1,64 @@
+/// <reference types="vitest/config" />
+import { rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: {
-      '@': fromRoot('./src'),
-      '@mocks': fromRoot('./mocks'),
+/** File service worker của MSW nằm trong public/ để dùng khi dev; không đưa lên production. */
+function removeMockWorker(): Plugin {
+  let outDir = '';
+  return {
+    name: 'remove-mock-worker',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
     },
-  },
-  server: {
-    port: 5173,
-    strictPort: true,
-  },
+    closeBundle() {
+      rmSync(resolve(outDir, 'mockServiceWorker.js'), { force: true });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  // Backend thật khi tắt mock: đặt VITE_PROXY_TARGET trong .env.local để tránh CORS khi dev
+  const proxyTarget = loadEnv(mode, fromRoot('.'), 'VITE_').VITE_PROXY_TARGET;
+
+  return {
+    plugins: [react(), tailwindcss(), removeMockWorker()],
+    resolve: {
+      alias: {
+        '@': fromRoot('./src'),
+        '@mocks': fromRoot('./mocks'),
+      },
+    },
+    server: {
+      port: 5173,
+      strictPort: true,
+      ...(proxyTarget ? { proxy: { '/api': { target: proxyTarget, changeOrigin: true } } } : {}),
+    },
+    test: {
+      environment: 'jsdom',
+      setupFiles: ['./tests/setup.ts'],
+      include: ['src/**/*.test.{ts,tsx}', 'mocks/**/*.test.ts', 'tests/**/*.test.{ts,tsx}'],
+      restoreMocks: true,
+      unstubGlobals: true,
+      coverage: {
+        provider: 'v8',
+        include: ['src/**/*.{ts,tsx}'],
+        exclude: [
+          'src/**/*.test.{ts,tsx}',
+          'src/**/*.d.ts',
+          'src/app/main.tsx',
+          'src/app/routeTree.gen.ts',
+          'src/shared/api/generated/**',
+          'src/shared/ui/*.tsx',
+        ],
+        reporter: ['text-summary', 'html', 'cobertura'],
+      },
+    },
+  };
 });
