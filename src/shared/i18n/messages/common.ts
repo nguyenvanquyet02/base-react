@@ -15,6 +15,7 @@ export const commonMessages = defineMessages(
       reset: 'Đặt lại',
       openMenu: 'Mở menu thao tác',
       close: 'Đóng',
+      clearSearch: 'Xoá từ khoá',
     },
     states: {
       loading: 'Đang tải...',
@@ -35,6 +36,7 @@ export const commonMessages = defineMessages(
       reset: 'Reset',
       openMenu: 'Open actions menu',
       close: 'Close',
+      clearSearch: 'Clear search',
     },
     states: {
       loading: 'Loading...',

@@ -8,7 +8,13 @@ import { authMessages } from '@/features/auth';
 import { languageSwitcherMessages } from '@/features/language-switcher';
 import { themeSwitcherMessages } from '@/features/theme-switcher';
 
-import { commonMessages, errorMessages, type Language, validationMessages } from '@/shared/i18n';
+import {
+  commonMessages,
+  dataTableMessages,
+  errorMessages,
+  type Language,
+  validationMessages,
+} from '@/shared/i18n';
 
 type NamespaceMessages = Record<string, Record<Language, unknown>>;
 
@@ -25,6 +31,7 @@ function buildResources<TNamespaces extends NamespaceMessages>(namespaces: TName
 /** Mỗi slice có bản dịch thì thêm một dòng ở đây; key của `t()` được kiểm tra type theo bảng này. */
 export const resources = buildResources({
   common: commonMessages,
+  dataTable: dataTableMessages,
   errors: errorMessages,
   validation: validationMessages,
   errorPages: errorPagesMessages,

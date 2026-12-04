@@ -141,6 +141,7 @@ export default defineConfig([
     'playwright-report',
     'test-results',
     'public',
+    '.tanstack',
     'src/app/routeTree.gen.ts',
     'src/shared/api/generated',
   ]),

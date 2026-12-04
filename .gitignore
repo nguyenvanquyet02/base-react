@@ -24,6 +24,7 @@ playwright/.cache/
 Thumbs.db
 
 # tool cache
+.tanstack/
 .eslintcache
 
 # cấu hình cá nhân của AI tool

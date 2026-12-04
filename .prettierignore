@@ -1,4 +1,5 @@
 dist
+.tanstack
 coverage
 playwright-report
 test-results
