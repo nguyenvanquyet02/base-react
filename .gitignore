@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+coverage/
+stats.html
+*.tsbuildinfo
+
+# test artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# env: chỉ commit file mặc định không chứa secret
+.env.local
+.env.*.local
+
+# logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# tool cache
+.eslintcache
+
+# cấu hình cá nhân của AI tool
+.claude/settings.local.json
+
+# editor
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
