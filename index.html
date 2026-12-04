@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Base Admin</title>
+    <!--
+      Đặt theme trước khi bundle chạy để không nháy màu. Logic phải khớp shared/lib/theme
+      (có test). Sửa script này thì phải cập nhật CSP hash trong docker/nginx.
+    -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('theme') || 'system';
+          var isDark =
+            theme === 'dark' ||
+            (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', isDark);
+        } catch (e) {}
+      })();
+    </script>
     <script vite-ignore src="/env.js"></script>
   </head>
   <body>

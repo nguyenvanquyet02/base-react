@@ -3,6 +3,9 @@ import { errorPagesMessages } from '@/pages/errors';
 
 import { navigationMessages } from '@/widgets/app-sidebar';
 
+import { languageSwitcherMessages } from '@/features/language-switcher';
+import { themeSwitcherMessages } from '@/features/theme-switcher';
+
 import { commonMessages, errorMessages, type Language, validationMessages } from '@/shared/i18n';
 
 type NamespaceMessages = Record<string, Record<Language, unknown>>;
@@ -25,4 +28,6 @@ export const resources = buildResources({
   errorPages: errorPagesMessages,
   dashboard: dashboardMessages,
   navigation: navigationMessages,
+  themeSwitcher: themeSwitcherMessages,
+  languageSwitcher: languageSwitcherMessages,
 });

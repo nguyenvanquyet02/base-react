@@ -9,6 +9,10 @@ import { changeLanguage, DEFAULT_LANGUAGE, initI18n } from '@/shared/i18n';
 
 import { server } from '@mocks/node';
 
+import { installDomPolyfills } from './dom-polyfills';
+import { resetMatchMedia } from './match-media';
+
+installDomPolyfills();
 initI18n(resources);
 
 beforeAll(() => {
@@ -21,6 +25,9 @@ afterEach(async () => {
   server.resetHandlers();
   await changeLanguage(DEFAULT_LANGUAGE);
   localStorage.clear();
+  sessionStorage.clear();
+  resetMatchMedia();
+  document.documentElement.className = '';
 });
 
 afterAll(() => {
