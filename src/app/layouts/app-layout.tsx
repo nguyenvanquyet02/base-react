@@ -3,6 +3,7 @@ import { Outlet } from '@tanstack/react-router';
 import { AppHeader } from '@/widgets/app-header';
 import { AppSidebar, useSidebarStore } from '@/widgets/app-sidebar';
 
+import { UserMenu } from '@/features/auth';
 import { LanguageSwitcher } from '@/features/language-switcher';
 import { ThemeSwitcher } from '@/features/theme-switcher';
 
@@ -22,6 +23,7 @@ export function AppLayout() {
             <>
               <LanguageSwitcher />
               <ThemeSwitcher />
+              <UserMenu />
             </>
           }
         />

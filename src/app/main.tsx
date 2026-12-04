@@ -10,6 +10,10 @@ import { createAppRouter } from '@/app/providers/router';
 import { env } from '@/shared/config';
 import { initI18n } from '@/shared/i18n';
 
+import { SessionGate } from './layouts/session-gate';
+import { setupApiClient } from './setup/setup-api-client';
+import { setupAuthSync } from './setup/setup-auth-sync';
+
 import './styles/globals.css';
 
 async function enableMocking(): Promise<void> {
@@ -27,10 +31,16 @@ async function bootstrap(): Promise<void> {
   document.title = env.APP_NAME;
   await enableMocking();
 
+  const router = createAppRouter({ queryClient });
+  setupApiClient({ queryClient, router });
+  setupAuthSync({ queryClient, router });
+
   createRoot(container).render(
     <StrictMode>
       <AppProviders queryClient={queryClient}>
-        <RouterProvider router={createAppRouter({ queryClient })} />
+        <SessionGate>
+          <RouterProvider router={router} />
+        </SessionGate>
       </AppProviders>
     </StrictMode>,
   );

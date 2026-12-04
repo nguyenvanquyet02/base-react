@@ -1,8 +1,10 @@
 import { dashboardMessages } from '@/pages/dashboard';
 import { errorPagesMessages } from '@/pages/errors';
+import { loginPageMessages } from '@/pages/login';
 
 import { navigationMessages } from '@/widgets/app-sidebar';
 
+import { authMessages } from '@/features/auth';
 import { languageSwitcherMessages } from '@/features/language-switcher';
 import { themeSwitcherMessages } from '@/features/theme-switcher';
 
@@ -29,5 +31,7 @@ export const resources = buildResources({
   dashboard: dashboardMessages,
   navigation: navigationMessages,
   themeSwitcher: themeSwitcherMessages,
+  auth: authMessages,
+  login: loginPageMessages,
   languageSwitcher: languageSwitcherMessages,
 });

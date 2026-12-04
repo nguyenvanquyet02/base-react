@@ -17,6 +17,7 @@ export function installDomPolyfills(): void {
   }
   globalThis.ResizeObserver = ResizeObserverStub;
 
+  window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
   Element.prototype.hasPointerCapture = () => false;
   Element.prototype.releasePointerCapture = () => undefined;
