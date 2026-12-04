@@ -4,9 +4,11 @@ export const navigationMessages = defineMessages(
   {
     groupLabel: 'Quản trị',
     dashboard: 'Tổng quan',
+    users: 'Người dùng',
   },
   {
     groupLabel: 'Administration',
     dashboard: 'Dashboard',
+    users: 'Users',
   },
 );

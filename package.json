@@ -4,6 +4,10 @@
   "version": "0.1.0",
   "description": "Base frontend cho hệ thống quản trị nội bộ (React, TypeScript, FSD)",
   "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./src/app/main.tsx"
+  ],
   "packageManager": "pnpm@12.16.1",
   "engines": {
     "node": ">=24.15.0 <25",

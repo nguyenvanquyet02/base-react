@@ -11,8 +11,8 @@ function RootComponent() {
   return (
     <>
       <Outlet />
-      {/* Bản production tự loại bỏ devtools */}
-      <TanStackRouterDevtools position="bottom-right" />
+      {/* Bản production tự loại bỏ devtools. Đặt bên trái để không che phân trang của bảng */}
+      <TanStackRouterDevtools position="bottom-left" />
     </>
   );
 }

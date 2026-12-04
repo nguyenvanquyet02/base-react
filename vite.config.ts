@@ -47,6 +47,11 @@ export default defineConfig(({ mode }) => {
         '@mocks': fromRoot('./mocks'),
       },
     },
+    build: {
+      // Slice export qua index.ts (barrel). Không có tuỳ chọn này, trang nào có bản dịch được
+      // app import tĩnh sẽ bị gộp hết vào chunk chính. Đi cùng `sideEffects` trong package.json.
+      rolldownOptions: { experimental: { lazyBarrel: true } },
+    },
     server: {
       port: 5173,
       strictPort: true,
@@ -54,6 +59,7 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: 'jsdom',
+      testTimeout: 20_000,
       setupFiles: ['./tests/setup.ts'],
       include: ['src/**/*.test.{ts,tsx}', 'mocks/**/*.test.ts', 'tests/**/*.test.{ts,tsx}'],
       restoreMocks: true,

@@ -13,7 +13,7 @@ export {
   type TokenResponse,
   tokenStore,
 } from './auth';
-export { apiClient, request } from './client';
+export { apiClient, request, type RequestConfig } from './client';
 export { getErrorMessage } from './error-message';
 export { AppError, ERROR_CODE, type FieldErrors, isAppError, toAppError } from './errors';
 export type { ApiSchemas, PageMeta, Paginated } from './types';

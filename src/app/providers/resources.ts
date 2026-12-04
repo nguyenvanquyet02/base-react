@@ -1,12 +1,18 @@
 import { dashboardMessages } from '@/pages/dashboard';
 import { errorPagesMessages } from '@/pages/errors';
 import { loginPageMessages } from '@/pages/login';
+import { userListMessages } from '@/pages/user-list';
+import { userNewMessages } from '@/pages/user-new';
 
 import { navigationMessages } from '@/widgets/app-sidebar';
 
 import { authMessages } from '@/features/auth';
 import { languageSwitcherMessages } from '@/features/language-switcher';
 import { themeSwitcherMessages } from '@/features/theme-switcher';
+import { userDeleteMessages } from '@/features/user-delete';
+import { userUpsertMessages } from '@/features/user-upsert';
+
+import { userMessages } from '@/entities/user';
 
 import {
   commonMessages,
@@ -40,5 +46,10 @@ export const resources = buildResources({
   themeSwitcher: themeSwitcherMessages,
   auth: authMessages,
   login: loginPageMessages,
+  user: userMessages,
+  userList: userListMessages,
+  userNew: userNewMessages,
+  userUpsert: userUpsertMessages,
+  userDelete: userDeleteMessages,
   languageSwitcher: languageSwitcherMessages,
 });

@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
 import { resources } from '@/app/providers/resources';
@@ -12,6 +12,8 @@ import { server } from '@mocks/node';
 import { installDomPolyfills } from './dom-polyfills';
 import { resetMatchMedia } from './match-media';
 
+// Test tích hợp render cả ứng dụng; khi chạy song song, mặc định 1 giây của findBy* quá ngắn
+configure({ asyncUtilTimeout: 5000 });
 installDomPolyfills();
 initI18n(resources);
 

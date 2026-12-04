@@ -5,6 +5,9 @@ import { env } from '@/shared/config';
 
 import { toAppError } from './errors';
 
+/** Entity khai báo request qua type này, không import axios trực tiếp. */
+export type RequestConfig = AxiosRequestConfig;
+
 export const apiClient = axios.create({
   baseURL: env.API_URL,
   timeout: 20_000,
