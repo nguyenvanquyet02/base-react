@@ -36,4 +36,7 @@ export function parseEnv(runtime: RawEnv = {}, buildTime: RawEnv = {}): Env {
   return result.data;
 }
 
+/** Đang chạy dev server hoặc test, không phải bản build. */
+export const isDevBuild: boolean = import.meta.env.DEV;
+
 export const env: Env = parseEnv(window.__ENV__, import.meta.env);

@@ -1,4 +1,5 @@
 import { dashboardMessages } from '@/pages/dashboard';
+import { designSystemMessages } from '@/pages/design-system';
 import { errorPagesMessages } from '@/pages/errors';
 import { loginPageMessages } from '@/pages/login';
 import { userListMessages } from '@/pages/user-list';
@@ -42,6 +43,7 @@ export const resources = buildResources({
   validation: validationMessages,
   errorPages: errorPagesMessages,
   dashboard: dashboardMessages,
+  designSystem: designSystemMessages,
   navigation: navigationMessages,
   themeSwitcher: themeSwitcherMessages,
   auth: authMessages,

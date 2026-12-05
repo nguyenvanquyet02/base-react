@@ -36,3 +36,12 @@ Tìm ở đây trước khi viết mới.
 - Control phải có tên: `FieldLabel` hoặc `aria-label`.
 - Menu mở dialog: `DropdownMenu modal={false}`.
 - Test tìm phần tử theo role và tên; tìm không được thường là lỗi a11y.
+
+## Danh mục component
+
+Chạy `pnpm dev` rồi mở `/design-system` (mục "Design system" ở sidebar) để xem mọi component,
+form control và tiện ích đang có. Trang chỉ có ở bản dev.
+
+Thêm module vào `shared/ui` hoặc slice mới ở `widgets`, `features`, `entities` thì thêm mục vào
+`pages/design-system/model/catalog.ts`, mô tả vào `i18n/messages.ts` và bản chạy thử vào
+`ui/sections/`. `catalog.test.ts` báo lỗi nếu quên thêm vào danh mục.

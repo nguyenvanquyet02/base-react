@@ -5,4 +5,5 @@ export const ROUTES = {
   forbidden: '/403',
   users: '/users',
   userNew: '/users/new',
+  designSystem: '/design-system',
 } as const;

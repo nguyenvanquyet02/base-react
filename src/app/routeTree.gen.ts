@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as App403RouteImport } from './routes/_app/403'
+import { Route as AppDesignSystemRouteImport } from './routes/_app/design-system'
 import { Route as AppUsersRouteRouteImport } from './routes/_app/users/route'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AppUsersIndexRouteImport } from './routes/_app/users/index'
@@ -35,6 +36,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const App403Route = App403RouteImport.update({
   id: '/403',
   path: '/403',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDesignSystemRoute = AppDesignSystemRouteImport.update({
+  id: '/design-system',
+  path: '/design-system',
   getParentRoute: () => AppRoute,
 } as any)
 const AppUsersRouteRoute = AppUsersRouteRouteImport.update({
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/users': typeof AppUsersRouteRouteWithChildren
   '/403': typeof App403Route
+  '/design-system': typeof AppDesignSystemRoute
   '/login': typeof AuthLoginRoute
   '/users/$userId': typeof AppUsersUserIdRoute
   '/users/new': typeof AppUsersNewRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/403': typeof App403Route
+  '/design-system': typeof AppDesignSystemRoute
   '/login': typeof AuthLoginRoute
   '/users/$userId': typeof AppUsersUserIdRoute
   '/users/new': typeof AppUsersNewRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_app/users': typeof AppUsersRouteRouteWithChildren
   '/_app/403': typeof App403Route
+  '/_app/design-system': typeof AppDesignSystemRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_app/': typeof AppIndexRoute
   '/_app/users/$userId': typeof AppUsersUserIdRoute
@@ -98,18 +107,27 @@ export interface FileRouteTypes {
     | '/'
     | '/users'
     | '/403'
+    | '/design-system'
     | '/login'
     | '/users/$userId'
     | '/users/new'
     | '/users/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/403' | '/login' | '/users/$userId' | '/users/new' | '/users'
+  to:
+    | '/'
+    | '/403'
+    | '/design-system'
+    | '/login'
+    | '/users/$userId'
+    | '/users/new'
+    | '/users'
   id:
     | '__root__'
     | '/_app'
     | '/_auth'
     | '/_app/users'
     | '/_app/403'
+    | '/_app/design-system'
     | '/_auth/login'
     | '/_app/'
     | '/_app/users/$userId'
@@ -150,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/403'
       fullPath: '/403'
       preLoaderRoute: typeof App403RouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/design-system': {
+      id: '/_app/design-system'
+      path: '/design-system'
+      fullPath: '/design-system'
+      preLoaderRoute: typeof AppDesignSystemRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/users': {
@@ -209,12 +234,14 @@ const AppUsersRouteRouteWithChildren = AppUsersRouteRoute._addFileChildren(
 interface AppRouteChildren {
   AppUsersRouteRoute: typeof AppUsersRouteRouteWithChildren
   App403Route: typeof App403Route
+  AppDesignSystemRoute: typeof AppDesignSystemRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppUsersRouteRoute: AppUsersRouteRouteWithChildren,
   App403Route: App403Route,
+  AppDesignSystemRoute: AppDesignSystemRoute,
   AppIndexRoute: AppIndexRoute,
 }
 

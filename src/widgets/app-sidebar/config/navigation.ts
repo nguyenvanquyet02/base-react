@@ -1,10 +1,10 @@
 import type { LinkProps } from '@tanstack/react-router';
 import i18n from 'i18next';
-import { LayoutDashboardIcon, type LucideIcon, UsersIcon } from 'lucide-react';
+import { LayoutDashboardIcon, type LucideIcon, PaletteIcon, UsersIcon } from 'lucide-react';
 
 import type { RequiredPermission } from '@/entities/session';
 
-import { ROUTES } from '@/shared/config';
+import { isDevBuild, ROUTES } from '@/shared/config';
 
 export type NavigationItem = {
   to: NonNullable<LinkProps['to']>;
@@ -24,4 +24,14 @@ export const NAVIGATION: readonly NavigationItem[] = [
     icon: UsersIcon,
     permission: 'user.read',
   },
+  // Chỉ dành cho đội phát triển, khớp với beforeLoad của route
+  ...(isDevBuild
+    ? [
+        {
+          to: ROUTES.designSystem,
+          label: () => i18n.t('navigation:designSystem'),
+          icon: PaletteIcon,
+        },
+      ]
+    : []),
 ];
