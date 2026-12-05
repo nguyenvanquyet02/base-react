@@ -43,6 +43,23 @@ describe('request', () => {
     });
   });
 
+  it('giữ message của server khi request tải file (blob) bị lỗi', async () => {
+    server.use(
+      http.get('/api/ping', () =>
+        HttpResponse.json(
+          { code: 'FILE_NOT_FOUND', message: 'Không tìm thấy file' },
+          { status: 404 },
+        ),
+      ),
+    );
+
+    await expect(request({ url: '/ping', responseType: 'blob' })).rejects.toMatchObject({
+      status: 404,
+      code: 'FILE_NOT_FOUND',
+      message: 'Không tìm thấy file',
+    });
+  });
+
   it('vẫn tạo được AppError khi body lỗi không đúng format', async () => {
     server.use(http.get('/api/ping', () => new HttpResponse('<html>502</html>', { status: 502 })));
 
