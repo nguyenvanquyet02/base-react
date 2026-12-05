@@ -4,12 +4,11 @@ import { type User, USER_ROLES, USER_STATUSES } from '@/entities/user';
 
 import { Button } from '@/shared/ui/button';
 import { FieldGroup } from '@/shared/ui/field';
-import { FormField, FormRootError } from '@/shared/ui/form-field';
+import { FormField, FormRootError, FormSelect } from '@/shared/ui/form-field';
 import { Input } from '@/shared/ui/input';
 import { Spinner } from '@/shared/ui/spinner';
 
 import { type UserFormState, useUserForm } from '../model/use-user-form';
-import { UserSelectField } from './user-select-field';
 
 type UserFormProps = {
   /** Có thì là form sửa, không có thì là form tạo */
@@ -32,13 +31,13 @@ export function UserForm({ user, onSaved, onCancel, onStateChange }: UserFormPro
         <FormField control={form.control} name="email" label={t('user:fields.email')}>
           {(field) => <Input {...field} type="email" autoComplete="off" />}
         </FormField>
-        <UserSelectField
+        <FormSelect
           control={form.control}
           name="role"
           label={t('user:fields.role')}
           options={USER_ROLES.map((role) => ({ value: role, label: t(`user:roles.${role}`) }))}
         />
-        <UserSelectField
+        <FormSelect
           control={form.control}
           name="status"
           label={t('user:fields.status')}

@@ -17,15 +17,16 @@ Thêm primitive: `pnpm exec shadcn add <tên>`. Cập nhật:
 
 ## Component dùng chung có sẵn
 
-| Component                    | Dùng cho                                |
-| ---------------------------- | --------------------------------------- |
-| `DataTable`                  | Bảng với sort và phân trang phía server |
-| `SearchInput`                | Ô tìm kiếm có debounce                  |
-| `FormField`, `FormRootError` | Ô nhập của React Hook Form              |
-| `ConfirmDialog`              | Xác nhận hành động                      |
-| `PageHeader`                 | Tiêu đề trang và nút chính              |
-| `StatusView`                 | Trạng thái rỗng, trang lỗi              |
-| `PageLoader`                 | Đang tải cả trang                       |
+| Component                     | Dùng cho                                |
+| ----------------------------- | --------------------------------------- |
+| `DataTable`                   | Bảng với sort và phân trang phía server |
+| `SearchInput`                 | Ô tìm kiếm có debounce                  |
+| `FormField`, `FormRootError`  | Ô nhập của React Hook Form              |
+| `FormSelect`, `FormCombobox`… | Control dựng sẵn, xem [forms](forms.md) |
+| `ConfirmDialog`               | Xác nhận hành động                      |
+| `PageHeader`                  | Tiêu đề trang và nút chính              |
+| `StatusView`                  | Trạng thái rỗng, trang lỗi              |
+| `PageLoader`                  | Đang tải cả trang                       |
 
 Tìm ở đây trước khi viết mới.
 

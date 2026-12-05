@@ -10,7 +10,10 @@ const ZOD_LOCALES = { vi, en } as const;
 const translateIssue: z.core.$ZodErrorMap = (issue) => {
   switch (issue.code) {
     case 'invalid_type':
-      return issue.input === undefined ? i18n.t('validation:required') : undefined;
+      // null: ô số, ngày hoặc combobox đang để trống
+      return issue.input === undefined || issue.input === null
+        ? i18n.t('validation:required')
+        : undefined;
     case 'too_small':
       if (issue.origin !== 'string') return undefined;
       return Number(issue.minimum) <= 1

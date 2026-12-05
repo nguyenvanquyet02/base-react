@@ -17,6 +17,13 @@ export const commonMessages = defineMessages(
       close: 'Đóng',
       clearSearch: 'Xoá từ khoá',
     },
+    form: {
+      select: 'Chọn...',
+      search: 'Tìm kiếm...',
+      noResults: 'Không tìm thấy kết quả',
+      loadError: 'Không tải được danh sách',
+      pickDate: 'Chọn ngày',
+    },
     states: {
       loading: 'Đang tải...',
       empty: 'Không có dữ liệu',
@@ -37,6 +44,13 @@ export const commonMessages = defineMessages(
       openMenu: 'Open actions menu',
       close: 'Close',
       clearSearch: 'Clear search',
+    },
+    form: {
+      select: 'Select...',
+      search: 'Search...',
+      noResults: 'No results found',
+      loadError: 'Could not load the list',
+      pickDate: 'Pick a date',
     },
     states: {
       loading: 'Loading...',

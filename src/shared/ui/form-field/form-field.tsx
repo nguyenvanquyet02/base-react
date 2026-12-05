@@ -23,7 +23,7 @@ type FormFieldProps<TValues extends FieldValues, TName extends FieldPath<TValues
   control: Control<TValues, unknown, TOutput>;
   name: TName;
   label: string;
-  description?: string;
+  description?: string | undefined;
   children: (field: FormControlProps<TValues, TName>) => ReactNode;
 };
 
