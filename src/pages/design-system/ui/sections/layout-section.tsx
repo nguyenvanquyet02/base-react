@@ -1,6 +1,7 @@
 import { InboxIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { BackButton } from '@/shared/ui/back-button';
 import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
 import { PageLoader } from '@/shared/ui/page-loader';
@@ -23,6 +24,9 @@ export function LayoutSection() {
             actions={<Button>{t('sample.add')}</Button>}
           />
         </div>
+      </Demo>
+      <Demo id="backButton">
+        <BackButton onClick={() => undefined} />
       </Demo>
       <Demo id="statusView">
         <StatusView

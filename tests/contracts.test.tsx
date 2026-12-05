@@ -256,7 +256,7 @@ describe('tạo hợp đồng', () => {
     await next(app);
     await stepHeading('Thông tin đối tác');
 
-    await app.user.click(button('Quay lại'));
+    await app.user.click(button('Bước trước'));
 
     expect(field('Mã hợp đồng')).toHaveValue('HD-TEST-0');
   });
@@ -705,5 +705,38 @@ describe('huỷ hợp đồng', () => {
     await dialogGone();
     expect(await text('Trạng thái hợp đồng đã thay đổi, không thực hiện được')).toBeInTheDocument();
     expect(await text('Lý do khác')).toBeInTheDocument();
+  });
+});
+
+describe('quay lại màn trước', () => {
+  it('từ chi tiết về danh sách, giữ nguyên bộ lọc', async () => {
+    const app = await openList('/contracts?status=pending&page=2');
+    await app.user.click(firstRow().getByRole('link'));
+    await app.user.click(await screen.findByRole('button', { name: 'Quay lại' }));
+
+    expect(await text('21–37 trên 37')).toBeInTheDocument();
+    expect(app.location().searchStr).toBe('?status=pending&page=2');
+  });
+
+  it('huỷ sửa rồi quay lại thì về danh sách, không trở vào form', async () => {
+    const app = await openList('/contracts?status=pending');
+    await app.user.click(firstRow().getByRole('link'));
+    await app.user.click(await screen.findByRole('link', { name: 'Sửa' }));
+    await heading('Sửa hợp đồng');
+    await app.user.click(button('Huỷ'));
+    await screen.findByRole('link', { name: 'Sửa' });
+
+    await app.user.click(button('Quay lại'));
+
+    expect(await text('1–20 trên 37')).toBeInTheDocument();
+    expect(app.location().pathname).toBe('/contracts');
+  });
+
+  it('mở thẳng bằng link thì về danh sách', async () => {
+    const app = renderApp({ path: '/contracts/new', as: 'admin' });
+
+    await app.user.click(await screen.findByRole('button', { name: 'Quay lại' }));
+
+    expect(await screen.findByRole('table', { name: 'Hợp đồng' })).toBeInTheDocument();
   });
 });

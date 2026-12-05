@@ -16,7 +16,7 @@ export const contractUpsertMessages = defineMessages(
       documents: 'Tài liệu',
     },
     next: 'Tiếp tục',
-    back: 'Quay lại',
+    back: 'Bước trước',
     upload: {
       hint: 'PDF, Word, Excel, PNG, JPG; tối đa 10 MB.',
       appendixHint: 'Tối đa {{count}} file, mỗi file tối đa 10 MB.',
@@ -43,7 +43,7 @@ export const contractUpsertMessages = defineMessages(
       documents: 'Documents',
     },
     next: 'Continue',
-    back: 'Back',
+    back: 'Previous step',
     upload: {
       hint: 'PDF, Word, Excel, PNG, JPG; up to 10 MB.',
       appendixHint: 'Up to {{count}} files, 10 MB each.',

@@ -1,9 +1,11 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { getRouteApi } from '@tanstack/react-router';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { contractQueries, ContractStatusBadge } from '@/entities/contract';
 
+import { useGoBack } from '@/shared/lib/hooks';
+import { BackButton } from '@/shared/ui/back-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { PageHeader } from '@/shared/ui/page-header';
 
@@ -19,9 +21,19 @@ export function ContractDetailPage() {
   const { contractId } = route.useParams();
   const { data: contract } = useSuspenseQuery(contractQueries.detail(contractId));
 
+  const navigate = useNavigate();
+  const goBack = useGoBack(() => void navigate({ to: '/contracts' }));
+
   return (
     <>
       <PageHeader
+        back={
+          <BackButton
+            onClick={() => {
+              goBack();
+            }}
+          />
+        }
         title={contract.code}
         description={contract.title}
         actions={<ContractActions key={contract.id} contract={contract} />}

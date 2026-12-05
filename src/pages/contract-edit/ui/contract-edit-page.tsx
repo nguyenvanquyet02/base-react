@@ -6,6 +6,8 @@ import { ContractForm } from '@/features/contract-upsert';
 
 import { contractQueries, isContractEditable } from '@/entities/contract';
 
+import { useGoBack } from '@/shared/lib/hooks';
+import { BackButton } from '@/shared/ui/back-button';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent } from '@/shared/ui/card';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -18,8 +20,16 @@ export function ContractEditPage() {
   const { contractId } = route.useParams();
   const { data: contract } = useSuspenseQuery(contractQueries.detail(contractId));
   const navigate = useNavigate();
-  const toDetail = (options: { ignoreBlocker?: boolean; replace?: boolean } = {}) =>
-    void navigate({ to: '/contracts/$contractId', params: { contractId }, ...options });
+  // Lùi lịch sử thay vì mở trang chi tiết mới, để "Quay lại" ở đó không trở về form
+  const goBack = useGoBack(
+    (options) =>
+      void navigate({
+        to: '/contracts/$contractId',
+        params: { contractId },
+        replace: true,
+        ...options,
+      }),
+  );
 
   if (!isContractEditable(contract)) {
     return (
@@ -41,17 +51,27 @@ export function ContractEditPage() {
 
   return (
     <>
-      <PageHeader title={t('contractEdit:title')} description={contract.code} />
-      <Card className="max-w-3xl">
+      <PageHeader
+        back={
+          <BackButton
+            onClick={() => {
+              goBack();
+            }}
+          />
+        }
+        title={t('contractEdit:title')}
+        description={contract.code}
+      />
+      <Card>
         <CardContent>
           <ContractForm
             key={contract.id}
             contract={contract}
             onSaved={() => {
-              toDetail({ ignoreBlocker: true, replace: true });
+              goBack({ ignoreBlocker: true });
             }}
             onCancel={() => {
-              toDetail();
+              goBack();
             }}
           />
         </CardContent>

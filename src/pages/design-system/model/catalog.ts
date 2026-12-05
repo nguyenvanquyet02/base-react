@@ -45,6 +45,7 @@ export const CATALOG = {
   breadcrumb: { name: 'Breadcrumb', path: '@/shared/ui/breadcrumb' },
   separator: { name: 'Separator', path: '@/shared/ui/separator' },
   pageHeader: { name: 'PageHeader', path: '@/shared/ui/page-header' },
+  backButton: { name: 'BackButton', path: '@/shared/ui/back-button' },
   statusView: { name: 'StatusView', path: '@/shared/ui/status-view' },
   pageLoader: { name: 'PageLoader', path: '@/shared/ui/page-loader' },
   spinner: { name: 'Spinner', path: '@/shared/ui/spinner' },
@@ -68,7 +69,7 @@ export const CATALOG = {
     name: 'formatDate, formatDateTime, formatCurrency, formatFileSize',
     path: '@/shared/lib/format',
   },
-  hooks: { name: 'useDebouncedInput, useIsMobile', path: '@/shared/lib/hooks' },
+  hooks: { name: 'useDebouncedInput, useGoBack, useIsMobile', path: '@/shared/lib/hooks' },
   urlState: {
     name: 'useTableSearch, tableSearchShape, isoDateParam',
     path: '@/shared/lib/url-state',
