@@ -1,1 +1,2 @@
-pnpm exec lint-staged
+# Windows giới hạn độ dài dòng lệnh: chia nhỏ danh sách file để commit lớn không lỗi
+pnpm exec lint-staged --max-arg-length 4000
