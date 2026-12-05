@@ -75,6 +75,21 @@ describe('danh sách người dùng', () => {
     expect(app.location().searchStr).toBe('?q=hoang+giang+05');
   });
 
+  it('lọc theo trạng thái rồi chọn lại tất cả', async () => {
+    const app = await openList('/users?page=2');
+    const filter = screen.getByRole('combobox', { name: 'Trạng thái' });
+
+    await app.user.click(filter);
+    await app.user.click(await screen.findByRole('option', { name: 'Ngưng hoạt động' }));
+    expect(await text('1–14 trên 14')).toBeInTheDocument();
+    expect(app.location().searchStr).toBe('?status=inactive');
+
+    await app.user.click(filter);
+    await app.user.click(await screen.findByRole('option', { name: 'Tất cả trạng thái' }));
+    expect(await text('1–20 trên 57')).toBeInTheDocument();
+    expect(app.location().searchStr).toBe('');
+  });
+
   it('không có kết quả thì nói rõ và cho đặt lại', async () => {
     const app = await openList('/users?q=khong-co-ai');
     expect(await text('Không tìm thấy người dùng phù hợp')).toBeInTheDocument();
@@ -148,6 +163,22 @@ describe('tạo người dùng', () => {
     expect(app.location().pathname).toMatch(/^\/users\/user-/);
     expect(await text('Đã tạo người dùng')).toBeInTheDocument();
     expect(userTable.all()).toHaveLength(58);
+  });
+
+  it('gửi đúng vai trò và trạng thái đã chọn', async () => {
+    const app = renderApp({ path: '/users/new', as: 'admin' });
+    await heading('Thêm người dùng');
+    await app.user.type(screen.getByLabelText('Họ và tên'), 'Đỗ Thu');
+    await app.user.type(screen.getByLabelText('Email'), 'thu@example.com');
+    await app.user.click(screen.getByRole('combobox', { name: 'Vai trò' }));
+    await app.user.click(await screen.findByRole('option', { name: 'Quản lý' }));
+    await app.user.click(screen.getByRole('combobox', { name: 'Trạng thái' }));
+    await app.user.click(await screen.findByRole('option', { name: 'Ngưng hoạt động' }));
+
+    await app.user.click(button('Tạo mới'));
+
+    await heading('Đỗ Thu');
+    expect(userTable.all().at(-1)).toMatchObject({ role: 'manager', status: 'inactive' });
   });
 
   it('bấm nút hai lần chỉ gửi một request', async () => {

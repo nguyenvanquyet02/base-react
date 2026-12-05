@@ -17,8 +17,10 @@ import { setupAuthSync } from './setup/setup-auth-sync';
 import './styles/globals.css';
 
 async function enableMocking(): Promise<void> {
-  // Điều kiện import.meta.env.DEV giúp Vite loại toàn bộ mock khỏi bản production
-  if (!import.meta.env.DEV || !env.ENABLE_MOCKS) return;
+  // Chỉ `pnpm dev` và bản build cho E2E được dùng mock. Điều kiện này là hằng số lúc build,
+  // nên Vite loại toàn bộ mock khỏi bản production
+  const mocksAllowed = import.meta.env.DEV || import.meta.env.MODE === 'e2e';
+  if (!mocksAllowed || !env.ENABLE_MOCKS) return;
   const { startMockWorker } = await import('@mocks/browser');
   await startMockWorker();
 }

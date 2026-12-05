@@ -39,7 +39,8 @@ export default defineConfig(({ mode }) => {
       }),
       react(),
       tailwindcss(),
-      removeMockWorker(),
+      // Bản build cho E2E (`--mode e2e`) chạy với backend giả nên cần giữ service worker
+      ...(mode === 'e2e' ? [] : [removeMockWorker()]),
     ],
     resolve: {
       alias: {

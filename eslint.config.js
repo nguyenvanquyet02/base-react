@@ -137,6 +137,7 @@ const restrictedSyntax = (...entries) => ({ 'no-restricted-syntax': ['error', ..
 export default defineConfig([
   globalIgnores([
     'dist',
+    'dist-e2e',
     'coverage',
     'playwright-report',
     'test-results',
