@@ -19,7 +19,7 @@ function guardArgs(granted: Permission[], required?: Permission) {
   const matches = [{ staticData: {} }, { staticData: required ? { permission: required } : {} }];
   return {
     context: { queryClient },
-    location: { href: '/users?page=2' } as ParsedLocation,
+    location: { href: '/contracts?page=2' } as ParsedLocation,
     matches: matches as unknown as MakeRouteMatchUnion[],
   };
 }
@@ -31,14 +31,14 @@ describe('requireSession', () => {
 
   it('chưa đăng nhập: sang /login kèm đường quay lại', async () => {
     await expect(requireSession(guardArgs([]))).rejects.toMatchObject({
-      options: { to: '/login', search: { redirect: '/users?page=2' } },
+      options: { to: '/login', search: { redirect: '/contracts?page=2' } },
     });
   });
 
   it('thiếu quyền của route con: sang /403', async () => {
     tokenStore.set('token', 900);
 
-    await expect(requireSession(guardArgs([], 'user.read'))).rejects.toMatchObject({
+    await expect(requireSession(guardArgs([], 'contract.read'))).rejects.toMatchObject({
       options: { to: '/403' },
     });
   });
@@ -46,7 +46,9 @@ describe('requireSession', () => {
   it('đủ quyền: trả về người dùng hiện tại', async () => {
     tokenStore.set('token', 900);
 
-    await expect(requireSession(guardArgs(['user.read'], 'user.read'))).resolves.toMatchObject({
+    await expect(
+      requireSession(guardArgs(['contract.read'], 'contract.read')),
+    ).resolves.toMatchObject({
       id: '1',
     });
   });

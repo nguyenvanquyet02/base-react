@@ -1,9 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import i18n from 'i18next';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { DashboardPage } from '@/pages/dashboard';
-
+/** Chưa có trang tổng quan: trang chủ đưa thẳng tới danh sách hợp đồng. */
 export const Route = createFileRoute('/_app/')({
-  staticData: { title: () => i18n.t('dashboard:title') },
-  component: DashboardPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/contracts', replace: true });
+  },
 });

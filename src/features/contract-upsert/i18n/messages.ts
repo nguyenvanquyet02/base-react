@@ -1,0 +1,58 @@
+import { defineMessages } from '@/shared/i18n';
+
+export const contractUpsertMessages = defineMessages(
+  {
+    created: 'Đã tạo hợp đồng',
+    updated: 'Đã cập nhật hợp đồng',
+    invalidCode: 'Mã chỉ gồm chữ không dấu, số và dấu gạch ngang',
+    invalidTaxCode: 'Mã số thuế gồm 10 chữ số, chi nhánh thêm -XXX',
+    invalidPhone: 'Số điện thoại gồm 9 đến 15 chữ số',
+    endBeforeStart: 'Thời điểm kết thúc phải sau lúc bắt đầu',
+    stepsLabel: 'Các bước nhập hợp đồng',
+    steps: {
+      general: 'Thông tin chung',
+      partner: 'Thông tin đối tác',
+      terms: 'Giá trị và thời hạn',
+      documents: 'Tài liệu',
+    },
+    next: 'Tiếp tục',
+    back: 'Quay lại',
+    upload: {
+      hint: 'PDF, Word, Excel, PNG, JPG; tối đa 10 MB.',
+      appendixHint: 'Tối đa {{count}} file, mỗi file tối đa 10 MB.',
+      uploading: 'Đang tải lên...',
+      remove: 'Gỡ {{name}}',
+      unsupportedFile: 'Định dạng file không được hỗ trợ',
+      emptyFile: 'File rỗng',
+      fileTooLarge: 'File vượt quá 10 MB',
+      tooManyFiles: 'Vượt quá số file cho phép',
+    },
+  },
+  {
+    created: 'Contract created',
+    updated: 'Contract updated',
+    invalidCode: 'Use letters without accents, digits and hyphens only',
+    invalidTaxCode: 'Tax code is 10 digits, branches add -XXX',
+    invalidPhone: 'Phone number is 9 to 15 digits',
+    endBeforeStart: 'End must be after the start',
+    stepsLabel: 'Contract form steps',
+    steps: {
+      general: 'General',
+      partner: 'Partner details',
+      terms: 'Value and term',
+      documents: 'Documents',
+    },
+    next: 'Continue',
+    back: 'Back',
+    upload: {
+      hint: 'PDF, Word, Excel, PNG, JPG; up to 10 MB.',
+      appendixHint: 'Up to {{count}} files, 10 MB each.',
+      uploading: 'Uploading...',
+      remove: 'Remove {{name}}',
+      unsupportedFile: 'Unsupported file type',
+      emptyFile: 'The file is empty',
+      fileTooLarge: 'File exceeds 10 MB',
+      tooManyFiles: 'Too many files',
+    },
+  },
+);

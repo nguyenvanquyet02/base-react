@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { usePermissionCheck } from '@/entities/session';
 
-import { env, ROUTES } from '@/shared/config';
+import { env } from '@/shared/config';
 import {
   Sidebar,
   SidebarContent,
@@ -22,7 +22,6 @@ import {
 import { NAVIGATION } from '../config/navigation';
 
 function isActivePath(pathname: string, target: string): boolean {
-  if (target === ROUTES.home) return pathname === target;
   return pathname === target || pathname.startsWith(`${target}/`);
 }
 

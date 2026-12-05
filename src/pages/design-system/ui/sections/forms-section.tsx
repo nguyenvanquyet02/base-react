@@ -5,6 +5,7 @@ const CONTROLS = [
   'formSelect',
   'formCombobox',
   'formDatePicker',
+  'formDateTimePicker',
   'formNumberInput',
   'formTextarea',
   'formCheckboxGroup',

@@ -13,7 +13,7 @@ afterEach(() => {
   cleanupApp();
 });
 
-const dashboardHeading = () => screen.findByRole('heading', { name: 'Tổng quan' });
+const homeHeading = () => screen.findByRole('heading', { name: 'Hợp đồng' });
 const loginHeading = () => screen.findByRole('heading', { name: 'Đăng nhập' });
 
 describe('luồng đăng nhập', () => {
@@ -49,6 +49,52 @@ describe('luồng đăng nhập', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Email hoặc mật khẩu không đúng');
   });
 
+  it('quay về đúng trang đã định vào, còn đủ bộ lọc trên URL', async () => {
+    const target = '/contracts?status=pending&signedFrom=2025-01-01&signedTo=2025-03-31';
+    const app = renderApp({ path: target });
+    await loginHeading();
+
+    await app.user.type(screen.getByLabelText('Email'), 'admin@example.com');
+    await app.user.type(screen.getByLabelText('Mật khẩu'), 'Password123');
+    await app.user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+
+    expect(await screen.findByRole('heading', { name: 'Hợp đồng' })).toBeInTheDocument();
+    expect(app.location().pathname).toBe('/contracts');
+    expect(app.location().search).toMatchObject({
+      status: 'pending',
+      signedFrom: '2025-01-01',
+      signedTo: '2025-03-31',
+    });
+  });
+
+  it('định vào trang không đủ quyền: đăng nhập xong sang /403', async () => {
+    const app = renderApp({ path: '/contracts/new' });
+    await loginHeading();
+
+    await app.user.type(screen.getByLabelText('Email'), 'staff@example.com');
+    await app.user.type(screen.getByLabelText('Mật khẩu'), 'Password123');
+    await app.user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+
+    expect(await screen.findByRole('heading', { name: /403/ })).toBeInTheDocument();
+    expect(app.location().pathname).toBe('/403');
+  });
+
+  it.each([
+    ['lỗi 500', () => new HttpResponse(null, { status: 500 }), /Máy chủ đang gặp sự cố/],
+    ['mất mạng', () => HttpResponse.error(), /kết nối/i],
+  ])('%s: hiện lỗi chung và cho bấm lại', async (_name, respond, message) => {
+    server.use(http.post('/api/auth/login', respond));
+    const app = renderApp({ path: '/login' });
+    await loginHeading();
+
+    await app.user.type(screen.getByLabelText('Email'), 'admin@example.com');
+    await app.user.type(screen.getByLabelText('Mật khẩu'), 'Password123');
+    await app.user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByRole('button', { name: 'Đăng nhập' })).toBeEnabled();
+  });
+
   it.each(['https://evil.example', '//evil.example', '/\\evil.example'])(
     'không chấp nhận redirect ra ngoài: %s',
     async (target) => {
@@ -62,8 +108,8 @@ describe('luồng đăng nhập', () => {
   it('còn cookie phiên thì vào thẳng, kể cả khi mở trang đăng nhập', async () => {
     const app = renderApp({ path: '/login', as: 'admin' });
 
-    expect(await dashboardHeading()).toBeInTheDocument();
-    expect(app.location().pathname).toBe('/');
+    expect(await homeHeading()).toBeInTheDocument();
+    expect(app.location().pathname).toBe('/contracts');
   });
 
   it('không hỏi được server lúc khởi động thì cho thử lại, không coi là đã đăng xuất', async () => {
@@ -72,14 +118,14 @@ describe('luồng đăng nhập', () => {
 
     await app.user.click(await screen.findByRole('button', { name: 'Thử lại' }));
 
-    expect(await dashboardHeading()).toBeInTheDocument();
+    expect(await homeHeading()).toBeInTheDocument();
   });
 });
 
 describe('kết thúc phiên', () => {
   it('đăng xuất: thu hồi phiên, xoá cache, về trang đăng nhập không kèm redirect', async () => {
     const app = renderApp({ as: 'admin' });
-    await dashboardHeading();
+    await homeHeading();
 
     await app.user.click(screen.getByRole('button', { name: 'Tài khoản' }));
     await app.user.click(await screen.findByRole('menuitem', { name: 'Đăng xuất' }));
@@ -108,7 +154,7 @@ describe('kết thúc phiên', () => {
 
   it('access token hết hạn thì tự refresh, người dùng không nhận ra', async () => {
     const app = renderApp({ as: 'admin' });
-    await dashboardHeading();
+    await homeHeading();
     const refreshesBefore = Number(localStorage.getItem(MOCK_KEYS.refreshCount));
     tokenStore.set('token-da-het-han', 900);
 
@@ -118,6 +164,6 @@ describe('kết thúc phiên', () => {
       expect(tokenStore.get()).not.toBe('token-da-het-han');
     });
     expect(Number(localStorage.getItem(MOCK_KEYS.refreshCount))).toBe(refreshesBefore + 1);
-    expect(app.location().pathname).toBe('/');
+    expect(app.location().pathname).toBe('/contracts');
   });
 });

@@ -25,7 +25,8 @@ export function createSessionEndHandler({ queryClient, router }: SessionEndDepen
     if (pathname !== ROUTES.login) {
       // Phiên mất ngoài ý muốn thì đăng nhập lại sẽ quay về đúng chỗ đang làm
       const search = reason === 'logout' || href === ROUTES.home ? {} : { redirect: href };
-      await router.navigate({ to: ROUTES.login, search, replace: true });
+      // ignoreBlocker: phiên đã mất, hỏi "rời trang?" lúc này chỉ giữ người dùng ở lại trang hỏng
+      await router.navigate({ to: ROUTES.login, search, replace: true, ignoreBlocker: true });
     }
     // Xoá sau khi đã rời trang được bảo vệ, để không component nào gọi lại API
     queryClient.clear();

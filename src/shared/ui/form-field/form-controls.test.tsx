@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,7 @@ import * as z from 'zod';
 import { FormCheckboxGroup } from './form-checkbox-group';
 import { FormCombobox } from './form-combobox';
 import { FormDatePicker } from './form-date-picker';
+import { FormDateTimePicker } from './form-date-time-picker';
 import { FormNumberInput } from './form-number-input';
 import { FormSelect } from './form-select';
 import { FormTextarea } from './form-textarea';
@@ -132,5 +133,60 @@ describe('control dựng sẵn của form', () => {
     await user.click(screen.getByRole('button', { name: /ngày 20 tháng 01/i }));
 
     expect(screen.getByRole('button', { name: 'Ngày' })).toHaveTextContent('20/01/2026');
+  });
+});
+
+function DateTimeHarness({
+  onSubmit,
+  at,
+}: {
+  onSubmit: (values: unknown) => void;
+  at: Date | null;
+}) {
+  const form = useForm<{ at: Date | null }>({ defaultValues: { at } });
+
+  return (
+    <form noValidate onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}>
+      <FormDateTimePicker control={form.control} name="at" label="Bắt đầu" />
+      <button type="submit">Gửi</button>
+    </form>
+  );
+}
+
+describe('FormDateTimePicker', () => {
+  it('chưa chọn ngày thì ô giờ bị khoá', () => {
+    render(<DateTimeHarness onSubmit={vi.fn()} at={null} />);
+
+    expect(screen.getByLabelText('Giờ của Bắt đầu')).toBeDisabled();
+  });
+
+  it('đổi ngày giữ giờ, đổi giờ giữ ngày', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<DateTimeHarness onSubmit={onSubmit} at={new Date(2026, 0, 15, 9, 30)} />);
+    const time = screen.getByLabelText('Giờ của Bắt đầu');
+    expect(time).toHaveValue('09:30');
+
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu' }));
+    await user.click(screen.getByRole('button', { name: /ngày 20 tháng 01/i }));
+    expect(time).toHaveValue('09:30');
+    fireEvent.change(time, { target: { value: '14:45' } });
+    await user.click(screen.getByRole('button', { name: 'Gửi' }));
+
+    expect(onSubmit).toHaveBeenCalledWith({ at: new Date(2026, 0, 20, 14, 45) }, expect.anything());
+  });
+
+  it('xoá dở ô giờ thì không đổi giá trị, rời ô thì hiện lại giờ cũ', async () => {
+    const onSubmit = vi.fn();
+    render(<DateTimeHarness onSubmit={onSubmit} at={new Date(2026, 0, 15, 9, 30)} />);
+    const time = screen.getByLabelText('Giờ của Bắt đầu');
+
+    fireEvent.change(time, { target: { value: '' } });
+    expect(time).toHaveValue('');
+    fireEvent.blur(time);
+    expect(time).toHaveValue('09:30');
+    await userEvent.click(screen.getByRole('button', { name: 'Gửi' }));
+
+    expect(onSubmit).toHaveBeenCalledWith({ at: new Date(2026, 0, 15, 9, 30) }, expect.anything());
   });
 });

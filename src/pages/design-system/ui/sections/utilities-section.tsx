@@ -5,6 +5,8 @@ const UTILITIES = [
   'config',
   'defineMessages',
   'applyServerErrors',
+  'download',
+  'date',
   'format',
   'hooks',
   'urlState',

@@ -13,12 +13,14 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as App403RouteImport } from './routes/_app/403'
+import { Route as AppContractsRouteRouteImport } from './routes/_app/contracts/route'
 import { Route as AppDesignSystemRouteImport } from './routes/_app/design-system'
-import { Route as AppUsersRouteRouteImport } from './routes/_app/users/route'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
-import { Route as AppUsersIndexRouteImport } from './routes/_app/users/index'
-import { Route as AppUsersUserIdRouteImport } from './routes/_app/users/$userId'
-import { Route as AppUsersNewRouteImport } from './routes/_app/users/new'
+import { Route as AppContractsIndexRouteImport } from './routes/_app/contracts/index'
+import { Route as AppContractsContractIdRouteRouteImport } from './routes/_app/contracts/$contractId/route'
+import { Route as AppContractsNewRouteImport } from './routes/_app/contracts/new'
+import { Route as AppContractsContractIdIndexRouteImport } from './routes/_app/contracts/$contractId/index'
+import { Route as AppContractsContractIdEditRouteImport } from './routes/_app/contracts/$contractId/edit'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -38,14 +40,14 @@ const App403Route = App403RouteImport.update({
   path: '/403',
   getParentRoute: () => AppRoute,
 } as any)
+const AppContractsRouteRoute = AppContractsRouteRouteImport.update({
+  id: '/contracts',
+  path: '/contracts',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDesignSystemRoute = AppDesignSystemRouteImport.update({
   id: '/design-system',
   path: '/design-system',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppUsersRouteRoute = AppUsersRouteRouteImport.update({
-  id: '/users',
-  path: '/users',
   getParentRoute: () => AppRoute,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
@@ -53,86 +55,109 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRoute,
 } as any)
-const AppUsersIndexRoute = AppUsersIndexRouteImport.update({
+const AppContractsIndexRoute = AppContractsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppUsersRouteRoute,
+  getParentRoute: () => AppContractsRouteRoute,
 } as any)
-const AppUsersUserIdRoute = AppUsersUserIdRouteImport.update({
-  id: '/$userId',
-  path: '/$userId',
-  getParentRoute: () => AppUsersRouteRoute,
-} as any)
-const AppUsersNewRoute = AppUsersNewRouteImport.update({
+const AppContractsContractIdRouteRoute =
+  AppContractsContractIdRouteRouteImport.update({
+    id: '/$contractId',
+    path: '/$contractId',
+    getParentRoute: () => AppContractsRouteRoute,
+  } as any)
+const AppContractsNewRoute = AppContractsNewRouteImport.update({
   id: '/new',
   path: '/new',
-  getParentRoute: () => AppUsersRouteRoute,
+  getParentRoute: () => AppContractsRouteRoute,
 } as any)
+const AppContractsContractIdIndexRoute =
+  AppContractsContractIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppContractsContractIdRouteRoute,
+  } as any)
+const AppContractsContractIdEditRoute =
+  AppContractsContractIdEditRouteImport.update({
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => AppContractsContractIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
-  '/users': typeof AppUsersRouteRouteWithChildren
+  '/contracts': typeof AppContractsRouteRouteWithChildren
   '/403': typeof App403Route
   '/design-system': typeof AppDesignSystemRoute
   '/login': typeof AuthLoginRoute
-  '/users/$userId': typeof AppUsersUserIdRoute
-  '/users/new': typeof AppUsersNewRoute
-  '/users/': typeof AppUsersIndexRoute
+  '/contracts/$contractId': typeof AppContractsContractIdRouteRouteWithChildren
+  '/contracts/new': typeof AppContractsNewRoute
+  '/contracts/': typeof AppContractsIndexRoute
+  '/contracts/$contractId/edit': typeof AppContractsContractIdEditRoute
+  '/contracts/$contractId/': typeof AppContractsContractIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/403': typeof App403Route
   '/design-system': typeof AppDesignSystemRoute
   '/login': typeof AuthLoginRoute
-  '/users/$userId': typeof AppUsersUserIdRoute
-  '/users/new': typeof AppUsersNewRoute
-  '/users': typeof AppUsersIndexRoute
+  '/contracts/new': typeof AppContractsNewRoute
+  '/contracts': typeof AppContractsIndexRoute
+  '/contracts/$contractId/edit': typeof AppContractsContractIdEditRoute
+  '/contracts/$contractId': typeof AppContractsContractIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
-  '/_app/users': typeof AppUsersRouteRouteWithChildren
+  '/_app/contracts': typeof AppContractsRouteRouteWithChildren
   '/_app/403': typeof App403Route
   '/_app/design-system': typeof AppDesignSystemRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_app/': typeof AppIndexRoute
-  '/_app/users/$userId': typeof AppUsersUserIdRoute
-  '/_app/users/new': typeof AppUsersNewRoute
-  '/_app/users/': typeof AppUsersIndexRoute
+  '/_app/contracts/$contractId': typeof AppContractsContractIdRouteRouteWithChildren
+  '/_app/contracts/new': typeof AppContractsNewRoute
+  '/_app/contracts/': typeof AppContractsIndexRoute
+  '/_app/contracts/$contractId/edit': typeof AppContractsContractIdEditRoute
+  '/_app/contracts/$contractId/': typeof AppContractsContractIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/users'
+    | '/contracts'
     | '/403'
     | '/design-system'
     | '/login'
-    | '/users/$userId'
-    | '/users/new'
-    | '/users/'
+    | '/contracts/$contractId'
+    | '/contracts/new'
+    | '/contracts/'
+    | '/contracts/$contractId/edit'
+    | '/contracts/$contractId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/403'
     | '/design-system'
     | '/login'
-    | '/users/$userId'
-    | '/users/new'
-    | '/users'
+    | '/contracts/new'
+    | '/contracts'
+    | '/contracts/$contractId/edit'
+    | '/contracts/$contractId'
   id:
     | '__root__'
     | '/_app'
     | '/_auth'
-    | '/_app/users'
+    | '/_app/contracts'
     | '/_app/403'
     | '/_app/design-system'
     | '/_auth/login'
     | '/_app/'
-    | '/_app/users/$userId'
-    | '/_app/users/new'
-    | '/_app/users/'
+    | '/_app/contracts/$contractId'
+    | '/_app/contracts/new'
+    | '/_app/contracts/'
+    | '/_app/contracts/$contractId/edit'
+    | '/_app/contracts/$contractId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -170,18 +195,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof App403RouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/contracts': {
+      id: '/_app/contracts'
+      path: '/contracts'
+      fullPath: '/contracts'
+      preLoaderRoute: typeof AppContractsRouteRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/design-system': {
       id: '/_app/design-system'
       path: '/design-system'
       fullPath: '/design-system'
       preLoaderRoute: typeof AppDesignSystemRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/users': {
-      id: '/_app/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof AppUsersRouteRouteImport
       parentRoute: typeof AppRoute
     }
     '/_auth/login': {
@@ -191,55 +216,85 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_app/users/': {
-      id: '/_app/users/'
+    '/_app/contracts/': {
+      id: '/_app/contracts/'
       path: '/'
-      fullPath: '/users/'
-      preLoaderRoute: typeof AppUsersIndexRouteImport
-      parentRoute: typeof AppUsersRouteRoute
+      fullPath: '/contracts/'
+      preLoaderRoute: typeof AppContractsIndexRouteImport
+      parentRoute: typeof AppContractsRouteRoute
     }
-    '/_app/users/$userId': {
-      id: '/_app/users/$userId'
-      path: '/$userId'
-      fullPath: '/users/$userId'
-      preLoaderRoute: typeof AppUsersUserIdRouteImport
-      parentRoute: typeof AppUsersRouteRoute
+    '/_app/contracts/$contractId': {
+      id: '/_app/contracts/$contractId'
+      path: '/$contractId'
+      fullPath: '/contracts/$contractId'
+      preLoaderRoute: typeof AppContractsContractIdRouteRouteImport
+      parentRoute: typeof AppContractsRouteRoute
     }
-    '/_app/users/new': {
-      id: '/_app/users/new'
+    '/_app/contracts/new': {
+      id: '/_app/contracts/new'
       path: '/new'
-      fullPath: '/users/new'
-      preLoaderRoute: typeof AppUsersNewRouteImport
-      parentRoute: typeof AppUsersRouteRoute
+      fullPath: '/contracts/new'
+      preLoaderRoute: typeof AppContractsNewRouteImport
+      parentRoute: typeof AppContractsRouteRoute
+    }
+    '/_app/contracts/$contractId/': {
+      id: '/_app/contracts/$contractId/'
+      path: '/'
+      fullPath: '/contracts/$contractId/'
+      preLoaderRoute: typeof AppContractsContractIdIndexRouteImport
+      parentRoute: typeof AppContractsContractIdRouteRoute
+    }
+    '/_app/contracts/$contractId/edit': {
+      id: '/_app/contracts/$contractId/edit'
+      path: '/edit'
+      fullPath: '/contracts/$contractId/edit'
+      preLoaderRoute: typeof AppContractsContractIdEditRouteImport
+      parentRoute: typeof AppContractsContractIdRouteRoute
     }
   }
 }
 
-interface AppUsersRouteRouteChildren {
-  AppUsersUserIdRoute: typeof AppUsersUserIdRoute
-  AppUsersNewRoute: typeof AppUsersNewRoute
-  AppUsersIndexRoute: typeof AppUsersIndexRoute
+interface AppContractsContractIdRouteRouteChildren {
+  AppContractsContractIdEditRoute: typeof AppContractsContractIdEditRoute
+  AppContractsContractIdIndexRoute: typeof AppContractsContractIdIndexRoute
 }
 
-const AppUsersRouteRouteChildren: AppUsersRouteRouteChildren = {
-  AppUsersUserIdRoute: AppUsersUserIdRoute,
-  AppUsersNewRoute: AppUsersNewRoute,
-  AppUsersIndexRoute: AppUsersIndexRoute,
+const AppContractsContractIdRouteRouteChildren: AppContractsContractIdRouteRouteChildren =
+  {
+    AppContractsContractIdEditRoute: AppContractsContractIdEditRoute,
+    AppContractsContractIdIndexRoute: AppContractsContractIdIndexRoute,
+  }
+
+const AppContractsContractIdRouteRouteWithChildren =
+  AppContractsContractIdRouteRoute._addFileChildren(
+    AppContractsContractIdRouteRouteChildren,
+  )
+
+interface AppContractsRouteRouteChildren {
+  AppContractsContractIdRouteRoute: typeof AppContractsContractIdRouteRouteWithChildren
+  AppContractsNewRoute: typeof AppContractsNewRoute
+  AppContractsIndexRoute: typeof AppContractsIndexRoute
 }
 
-const AppUsersRouteRouteWithChildren = AppUsersRouteRoute._addFileChildren(
-  AppUsersRouteRouteChildren,
-)
+const AppContractsRouteRouteChildren: AppContractsRouteRouteChildren = {
+  AppContractsContractIdRouteRoute:
+    AppContractsContractIdRouteRouteWithChildren,
+  AppContractsNewRoute: AppContractsNewRoute,
+  AppContractsIndexRoute: AppContractsIndexRoute,
+}
+
+const AppContractsRouteRouteWithChildren =
+  AppContractsRouteRoute._addFileChildren(AppContractsRouteRouteChildren)
 
 interface AppRouteChildren {
-  AppUsersRouteRoute: typeof AppUsersRouteRouteWithChildren
+  AppContractsRouteRoute: typeof AppContractsRouteRouteWithChildren
   App403Route: typeof App403Route
   AppDesignSystemRoute: typeof AppDesignSystemRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppUsersRouteRoute: AppUsersRouteRouteWithChildren,
+  AppContractsRouteRoute: AppContractsRouteRouteWithChildren,
   App403Route: App403Route,
   AppDesignSystemRoute: AppDesignSystemRoute,
   AppIndexRoute: AppIndexRoute,

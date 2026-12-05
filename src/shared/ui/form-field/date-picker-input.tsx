@@ -55,6 +55,8 @@ export function DatePickerInput({
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
           mode="single"
+          // Ô rộng hơn mặc định để tên thứ tiếng Việt ("Th 2") không dính nhau
+          className="[--cell-size:--spacing(9)]"
           autoFocus
           captionLayout="dropdown"
           locale={i18n.language === 'en' ? enUS : vi}

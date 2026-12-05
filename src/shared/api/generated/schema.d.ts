@@ -68,23 +68,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users": {
+    "/contracts": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["listUsers"];
+        get: operations["listContracts"];
         put?: never;
-        post: operations["createUser"];
+        post: operations["createContract"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/users/{id}": {
+    "/contracts/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -93,13 +93,86 @@ export interface paths {
             };
             cookie?: never;
         };
-        get: operations["getUser"];
+        get: operations["getContract"];
         put?: never;
         post?: never;
-        delete: operations["deleteUser"];
+        delete?: never;
         options?: never;
         head?: never;
-        patch: operations["updateUser"];
+        patch: operations["updateContract"];
+        trace?: never;
+    };
+    "/contracts/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Chỉ hợp đồng đang chờ duyệt. */
+        post: operations["approveContract"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Hợp đồng đang chờ duyệt hoặc đã duyệt. */
+        post: operations["cancelContract"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contract-files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Tải lên một file trước khi lưu hợp đồng. Cần quyền contract.create hoặc contract.update. Nhận PDF, Word, Excel, PNG, JPG; tối đa 10 MB. */
+        post: operations["uploadContractFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contract-files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get: operations["downloadContractFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -127,7 +200,7 @@ export interface components {
             expiresIn: number;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.create" | "user.update" | "user.delete";
+        Permission: "contract.read" | "contract.create" | "contract.update" | "contract.approve" | "contract.cancel";
         CurrentUser: {
             id: string;
             fullName: string;
@@ -135,43 +208,108 @@ export interface components {
             email: string;
             permissions: components["schemas"]["Permission"][];
         };
-        /** @enum {string} */
-        UserRole: "admin" | "manager" | "staff";
-        /** @enum {string} */
-        UserStatus: "active" | "inactive";
-        User: {
-            id: string;
-            fullName: string;
-            /** Format: email */
-            email: string;
-            role: components["schemas"]["UserRole"];
-            status: components["schemas"]["UserStatus"];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        UserInput: {
-            fullName: string;
-            /** Format: email */
-            email: string;
-            role: components["schemas"]["UserRole"];
-            status: components["schemas"]["UserStatus"];
-        };
-        UserPatch: {
-            fullName?: string;
-            /** Format: email */
-            email?: string;
-            role?: components["schemas"]["UserRole"];
-            status?: components["schemas"]["UserStatus"];
-        };
         PageMeta: {
             page: number;
             pageSize: number;
             total: number;
         };
-        UserListResponse: {
-            data: components["schemas"]["User"][];
+        /** @enum {string} */
+        ContractStatus: "pending" | "approved" | "cancelled";
+        /** @enum {string} */
+        ContractType: "sale" | "purchase" | "service" | "labor";
+        /** @enum {string} */
+        ContractPaymentMethod: "bankTransfer" | "cash" | "installment";
+        ContractFile: {
+            id: string;
+            name: string;
+            /** @description Byte */
+            size: number;
+        };
+        ContractInput: {
+            code: string;
+            title: string;
+            partnerName: string;
+            /** @description Mã số thuế */
+            partnerTaxCode: string;
+            partnerRepresentative: string;
+            /** Format: email */
+            partnerEmail: string;
+            partnerPhone: string;
+            partnerAddress: string;
+            type: components["schemas"]["ContractType"];
+            /** @description Đồng Việt Nam */
+            value: number;
+            paymentMethod: components["schemas"]["ContractPaymentMethod"];
+            /** @description Số ngày */
+            paymentTermDays: number;
+            /** Format: date */
+            signedAt: string;
+            /** Format: date-time */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description Phải sau startsAt
+             */
+            endsAt: string | null;
+            /** @description File hợp đồng đã tải lên */
+            mainFileId: string;
+            appendixFileIds: string[];
+            note: string | null;
+        };
+        ContractPatch: {
+            code?: string;
+            title?: string;
+            partnerName?: string;
+            /** @description Mã số thuế */
+            partnerTaxCode?: string;
+            partnerRepresentative?: string;
+            /** Format: email */
+            partnerEmail?: string;
+            partnerPhone?: string;
+            partnerAddress?: string;
+            type?: components["schemas"]["ContractType"];
+            /** @description Đồng Việt Nam */
+            value?: number;
+            paymentMethod?: components["schemas"]["ContractPaymentMethod"];
+            /** @description Số ngày */
+            paymentTermDays?: number;
+            /** Format: date */
+            signedAt?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /**
+             * Format: date-time
+             * @description Phải sau startsAt
+             */
+            endsAt?: string | null;
+            mainFileId?: string;
+            appendixFileIds?: string[];
+            note?: string | null;
+        };
+        Contract: components["schemas"]["ContractInput"] & {
+            id: string;
+            mainFile: components["schemas"]["ContractFile"];
+            appendices: components["schemas"]["ContractFile"][];
+            status: components["schemas"]["ContractStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            approvedAt: string | null;
+            /** @description Họ tên người duyệt */
+            approvedBy: string | null;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            /** @description Họ tên người huỷ */
+            cancelledBy: string | null;
+            cancelReason: string | null;
+        };
+        ContractCancelRequest: {
+            reason: string;
+        };
+        ContractListResponse: {
+            data: components["schemas"]["Contract"][];
             meta: components["schemas"]["PageMeta"];
         };
     };
@@ -279,14 +417,18 @@ export interface operations {
             401: components["responses"]["Error"];
         };
     };
-    listUsers: {
+    listContracts: {
         parameters: {
             query: {
                 page: number;
                 pageSize: 10 | 20 | 50 | 100;
                 q?: string;
-                status?: components["schemas"]["UserStatus"];
-                sortBy?: "createdAt" | "name" | "email";
+                status?: components["schemas"]["ContractStatus"];
+                /** @description Tính cả ngày này */
+                signedFrom?: string;
+                /** @description Tính cả ngày này */
+                signedTo?: string;
+                sortBy?: "signedAt" | "value" | "code" | "createdAt";
                 sortOrder?: "asc" | "desc";
             };
             header?: never;
@@ -295,20 +437,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Một trang người dùng */
+            /** @description Một trang hợp đồng, mặc định ngày ký mới nhất trước */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserListResponse"];
+                    "application/json": components["schemas"]["ContractListResponse"];
                 };
             };
             401: components["responses"]["Error"];
             403: components["responses"]["Error"];
         };
     };
-    createUser: {
+    createContract: {
         parameters: {
             query?: never;
             header?: never;
@@ -317,24 +459,24 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UserInput"];
+                "application/json": components["schemas"]["ContractInput"];
             };
         };
         responses: {
-            /** @description Đã tạo */
+            /** @description Đã tạo, trạng thái chờ duyệt */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["User"];
+                    "application/json": components["schemas"]["Contract"];
                 };
             };
             403: components["responses"]["Error"];
             422: components["responses"]["Error"];
         };
     };
-    getUser: {
+    getContract: {
         parameters: {
             query?: never;
             header?: never;
@@ -345,42 +487,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Chi tiết người dùng */
+            /** @description Chi tiết hợp đồng */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["User"];
+                    "application/json": components["schemas"]["Contract"];
                 };
             };
             403: components["responses"]["Error"];
             404: components["responses"]["Error"];
         };
     };
-    deleteUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Đã xoá */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            403: components["responses"]["Error"];
-            404: components["responses"]["Error"];
-        };
-    };
-    updateUser: {
+    updateContract: {
         parameters: {
             query?: never;
             header?: never;
@@ -391,7 +511,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UserPatch"];
+                "application/json": components["schemas"]["ContractPatch"];
             };
         };
         responses: {
@@ -401,12 +521,121 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["User"];
+                    "application/json": components["schemas"]["Contract"];
                 };
             };
             403: components["responses"]["Error"];
             404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
             422: components["responses"]["Error"];
+        };
+    };
+    approveContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã duyệt */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contract"];
+                };
+            };
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+        };
+    };
+    cancelContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContractCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description Đã huỷ */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contract"];
+                };
+            };
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    uploadContractFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Đã nhận file */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractFile"];
+                };
+            };
+            403: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    downloadContractFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Nội dung file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
 }

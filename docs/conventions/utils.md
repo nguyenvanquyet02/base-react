@@ -8,7 +8,11 @@
 | Có sẵn                                               | Ở đâu                    |
 | ---------------------------------------------------- | ------------------------ |
 | `cn`                                                 | `@/shared/lib/utils`     |
-| `formatDate`, `formatDateTime` (theo ngôn ngữ)       | `@/shared/lib/format`    |
+| `formatDate`, `formatDateTime`, `formatCurrency`     | `@/shared/lib/format`    |
+| `formatFileSize`                                     | `@/shared/lib/format`    |
+| `saveBlob` (lưu dữ liệu thành file tải về)           | `@/shared/lib/download`  |
+| `toIsoDate`, `parseIsoDate` (ngày không kèm giờ)     | `@/shared/lib/date`      |
+| `isoDateParam` (ngày trên URL)                       | `@/shared/lib/url-state` |
 | `useTableSearch`, `tableSearchShape`, `getPageCount` | `@/shared/lib/url-state` |
 | `useDebouncedInput`, `useIsMobile`                   | `@/shared/lib/hooks`     |
 | `applyServerErrors`                                  | `@/shared/lib/form`      |

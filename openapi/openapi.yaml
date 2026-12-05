@@ -71,9 +71,9 @@ paths:
               schema: { $ref: '#/components/schemas/CurrentUser' }
         '401': { $ref: '#/components/responses/Error' }
 
-  /users:
+  /contracts:
     get:
-      operationId: listUsers
+      operationId: listContracts
       parameters:
         - { name: page, in: query, required: true, schema: { type: integer, minimum: 1 } }
         - {
@@ -83,66 +83,153 @@ paths:
             schema: { type: integer, enum: [10, 20, 50, 100] },
           }
         - { name: q, in: query, schema: { type: string, maxLength: 100 } }
-        - { name: status, in: query, schema: { $ref: '#/components/schemas/UserStatus' } }
-        - { name: sortBy, in: query, schema: { type: string, enum: [createdAt, name, email] } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ContractStatus' } }
+        - {
+            name: signedFrom,
+            in: query,
+            description: Tính cả ngày này,
+            schema: { type: string, format: date },
+          }
+        - {
+            name: signedTo,
+            in: query,
+            description: Tính cả ngày này,
+            schema: { type: string, format: date },
+          }
+        - {
+            name: sortBy,
+            in: query,
+            schema: { type: string, enum: [signedAt, value, code, createdAt] },
+          }
         - { name: sortOrder, in: query, schema: { type: string, enum: [asc, desc] } }
       responses:
         '200':
-          description: Một trang người dùng
+          description: Một trang hợp đồng, mặc định ngày ký mới nhất trước
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/UserListResponse' }
+              schema: { $ref: '#/components/schemas/ContractListResponse' }
         '401': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
     post:
-      operationId: createUser
+      operationId: createContract
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/UserInput' }
+            schema: { $ref: '#/components/schemas/ContractInput' }
       responses:
         '201':
-          description: Đã tạo
+          description: Đã tạo, trạng thái chờ duyệt
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/User' }
+              schema: { $ref: '#/components/schemas/Contract' }
         '403': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
 
-  /users/{id}:
+  /contracts/{id}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string } }
     get:
-      operationId: getUser
+      operationId: getContract
       responses:
         '200':
-          description: Chi tiết người dùng
+          description: Chi tiết hợp đồng
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/User' }
+              schema: { $ref: '#/components/schemas/Contract' }
         '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
     patch:
-      operationId: updateUser
+      operationId: updateContract
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/UserPatch' }
+            schema: { $ref: '#/components/schemas/ContractPatch' }
       responses:
         '200':
           description: Đã cập nhật
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/User' }
+              schema: { $ref: '#/components/schemas/Contract' }
         '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
-    delete:
-      operationId: deleteUser
+
+  /contracts/{id}/approve:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: approveContract
+      description: Chỉ hợp đồng đang chờ duyệt.
       responses:
-        '204': { description: Đã xoá }
+        '200':
+          description: Đã duyệt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Contract' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /contracts/{id}/cancel:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: cancelContract
+      description: Hợp đồng đang chờ duyệt hoặc đã duyệt.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContractCancelRequest' }
+      responses:
+        '200':
+          description: Đã huỷ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Contract' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /contract-files:
+    post:
+      operationId: uploadContractFile
+      description: >
+        Tải lên một file trước khi lưu hợp đồng. Cần quyền contract.create hoặc contract.update.
+        Nhận PDF, Word, Excel, PNG, JPG; tối đa 10 MB.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '201':
+          description: Đã nhận file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContractFile' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /contract-files/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: downloadContractFile
+      responses:
+        '200':
+          description: Nội dung file
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
         '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
 
@@ -186,7 +273,12 @@ components:
 
     Permission:
       type: string
-      enum: [user.read, user.create, user.update, user.delete]
+      enum:
+        - contract.read
+        - contract.create
+        - contract.update
+        - contract.approve
+        - contract.cancel
 
     CurrentUser:
       type: object
@@ -199,43 +291,6 @@ components:
           type: array
           items: { $ref: '#/components/schemas/Permission' }
 
-    UserRole:
-      type: string
-      enum: [admin, manager, staff]
-
-    UserStatus:
-      type: string
-      enum: [active, inactive]
-
-    User:
-      type: object
-      required: [id, fullName, email, role, status, createdAt, updatedAt]
-      properties:
-        id: { type: string }
-        fullName: { type: string }
-        email: { type: string, format: email }
-        role: { $ref: '#/components/schemas/UserRole' }
-        status: { $ref: '#/components/schemas/UserStatus' }
-        createdAt: { type: string, format: date-time }
-        updatedAt: { type: string, format: date-time }
-
-    UserInput:
-      type: object
-      required: [fullName, email, role, status]
-      properties:
-        fullName: { type: string, minLength: 2, maxLength: 100 }
-        email: { type: string, format: email }
-        role: { $ref: '#/components/schemas/UserRole' }
-        status: { $ref: '#/components/schemas/UserStatus' }
-
-    UserPatch:
-      type: object
-      properties:
-        fullName: { type: string, minLength: 2, maxLength: 100 }
-        email: { type: string, format: email }
-        role: { $ref: '#/components/schemas/UserRole' }
-        status: { $ref: '#/components/schemas/UserStatus' }
-
     PageMeta:
       type: object
       required: [page, pageSize, total]
@@ -244,11 +299,133 @@ components:
         pageSize: { type: integer }
         total: { type: integer }
 
-    UserListResponse:
+    ContractStatus:
+      type: string
+      enum: [pending, approved, cancelled]
+
+    ContractType:
+      type: string
+      enum: [sale, purchase, service, labor]
+
+    ContractPaymentMethod:
+      type: string
+      enum: [bankTransfer, cash, installment]
+
+    ContractFile:
+      type: object
+      required: [id, name, size]
+      properties:
+        id: { type: string }
+        name: { type: string, maxLength: 255 }
+        size: { type: integer, minimum: 1, description: Byte }
+
+    ContractInput:
+      type: object
+      required:
+        [
+          code,
+          title,
+          type,
+          partnerName,
+          partnerTaxCode,
+          partnerRepresentative,
+          partnerEmail,
+          partnerPhone,
+          partnerAddress,
+          value,
+          paymentMethod,
+          paymentTermDays,
+          signedAt,
+          startsAt,
+          endsAt,
+          mainFileId,
+          appendixFileIds,
+          note,
+        ]
+      properties:
+        code: { type: string, minLength: 3, maxLength: 30, pattern: '^[A-Z0-9-]+$' }
+        title: { type: string, minLength: 3, maxLength: 200 }
+        partnerName: { type: string, minLength: 2, maxLength: 200 }
+        partnerTaxCode: { type: string, pattern: '^\d{10}(-\d{3})?$', description: Mã số thuế }
+        partnerRepresentative: { type: string, minLength: 2, maxLength: 100 }
+        partnerEmail: { type: string, format: email, maxLength: 200 }
+        partnerPhone: { type: string, pattern: '^\+?\d{9,15}$' }
+        partnerAddress: { type: string, minLength: 5, maxLength: 300 }
+        type: { $ref: '#/components/schemas/ContractType' }
+        value: { type: integer, minimum: 1, maximum: 10000000000000, description: Đồng Việt Nam }
+        paymentMethod: { $ref: '#/components/schemas/ContractPaymentMethod' }
+        paymentTermDays: { type: integer, minimum: 0, maximum: 365, description: Số ngày }
+        signedAt: { type: string, format: date }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: [string, 'null'], format: date-time, description: Phải sau startsAt }
+        mainFileId: { type: string, description: File hợp đồng đã tải lên }
+        appendixFileIds: { type: array, maxItems: 5, items: { type: string } }
+        note: { type: [string, 'null'], maxLength: 1000 }
+
+    ContractPatch:
+      type: object
+      properties:
+        code: { type: string, minLength: 3, maxLength: 30, pattern: '^[A-Z0-9-]+$' }
+        title: { type: string, minLength: 3, maxLength: 200 }
+        partnerName: { type: string, minLength: 2, maxLength: 200 }
+        partnerTaxCode: { type: string, pattern: '^\d{10}(-\d{3})?$', description: Mã số thuế }
+        partnerRepresentative: { type: string, minLength: 2, maxLength: 100 }
+        partnerEmail: { type: string, format: email, maxLength: 200 }
+        partnerPhone: { type: string, pattern: '^\+?\d{9,15}$' }
+        partnerAddress: { type: string, minLength: 5, maxLength: 300 }
+        type: { $ref: '#/components/schemas/ContractType' }
+        value: { type: integer, minimum: 1, maximum: 10000000000000, description: Đồng Việt Nam }
+        paymentMethod: { $ref: '#/components/schemas/ContractPaymentMethod' }
+        paymentTermDays: { type: integer, minimum: 0, maximum: 365, description: Số ngày }
+        signedAt: { type: string, format: date }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: [string, 'null'], format: date-time, description: Phải sau startsAt }
+        mainFileId: { type: string }
+        appendixFileIds: { type: array, maxItems: 5, items: { type: string } }
+        note: { type: [string, 'null'], maxLength: 1000 }
+
+    Contract:
+      allOf:
+        - { $ref: '#/components/schemas/ContractInput' }
+        - type: object
+          required:
+            [
+              id,
+              mainFile,
+              appendices,
+              status,
+              createdAt,
+              updatedAt,
+              approvedAt,
+              approvedBy,
+              cancelledAt,
+              cancelledBy,
+              cancelReason,
+            ]
+          properties:
+            id: { type: string }
+            mainFile: { $ref: '#/components/schemas/ContractFile' }
+            appendices: { type: array, items: { $ref: '#/components/schemas/ContractFile' } }
+            status: { $ref: '#/components/schemas/ContractStatus' }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+            approvedAt: { type: [string, 'null'], format: date-time }
+            approvedBy: { type: [string, 'null'], description: Họ tên người duyệt }
+            cancelledAt: { type: [string, 'null'], format: date-time }
+            cancelledBy: { type: [string, 'null'], description: Họ tên người huỷ }
+            cancelReason: { type: [string, 'null'] }
+
+    ContractCancelRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 5, maxLength: 500 }
+
+    ContractListResponse:
       type: object
       required: [data, meta]
       properties:
         data:
           type: array
-          items: { $ref: '#/components/schemas/User' }
+          items: { $ref: '#/components/schemas/Contract' }
         meta: { $ref: '#/components/schemas/PageMeta' }

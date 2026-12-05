@@ -10,7 +10,7 @@ export function DemoAccounts() {
   return (
     <div className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
       <p className="font-medium">{t('demoTitle')}</p>
-      <p>admin@example.com · staff@example.com</p>
+      <p>admin@example.com · staff@example.com · sales@example.com</p>
       <p>
         {t('demoPassword')}: <code>Password123</code>
       </p>

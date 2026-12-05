@@ -7,7 +7,7 @@ description: Review thay đổi theo kiến trúc FSD và convention của dự 
 
 1. Lấy diff: `git diff develop...HEAD` (hoặc thay đổi chưa commit).
 2. Chạy `pnpm lint && pnpm steiger && pnpm typecheck && pnpm test`.
-3. Đối chiếu với module mẫu `users` và kiểm tra:
+3. Đối chiếu với module mẫu `contracts` và kiểm tra:
 
 **Đặt code**
 

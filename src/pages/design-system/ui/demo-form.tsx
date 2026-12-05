@@ -6,6 +6,7 @@ import {
   FormCheckboxGroup,
   FormCombobox,
   FormDatePicker,
+  FormDateTimePicker,
   FormField,
   FormNumberInput,
   FormRootError,
@@ -42,6 +43,7 @@ export function DemoForm() {
           />
           <FormNumberInput control={control} name="quantity" label={t('sample.quantity')} integer />
           <FormDatePicker control={control} name="date" label={t('sample.date')} />
+          <FormDateTimePicker control={control} name="startsAt" label={t('sample.dateTime')} />
           <FormCombobox
             control={control}
             name="owner"

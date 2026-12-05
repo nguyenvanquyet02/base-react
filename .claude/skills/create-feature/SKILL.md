@@ -1,16 +1,17 @@
 ---
 name: create-feature
-description: Tạo feature chứa hành động của người dùng (form React Hook Form + Zod, mutation, invalidate, dialog xác nhận) theo mẫu features/user-upsert và features/user-delete.
+description: Tạo feature chứa hành động của người dùng (form React Hook Form + Zod, mutation, invalidate, dialog xác nhận) theo mẫu features/contract-upsert.
 ---
 
 # Tạo feature
 
-Khuôn mẫu: `features/user-upsert` (form + dialog), `features/user-delete` (xác nhận).
+Khuôn mẫu: `features/contract-upsert` (form nhiều bước), `pages/contract-detail` (xác nhận, dialog
+có form).
 
 ## Trước khi làm
 
-Chỉ một trang dùng hành động này thì đặt ngay trong page đó (ví dụ optimistic toggle ở
-`pages/user-list/model/use-toggle-user-status.ts`). Từ 2 nơi trở lên mới tạo feature.
+Chỉ một trang dùng hành động này thì đặt ngay trong page đó (ví dụ duyệt hợp đồng ở
+`pages/contract-detail/model/use-approve-contract.ts`). Từ 2 nơi trở lên mới tạo feature.
 
 ## Form
 
@@ -21,7 +22,7 @@ Chỉ một trang dùng hành động này thì đặt ngay trong page đó (ví
 3. `model/use-<x>-form.ts`: `useForm` + `zodResolver`; `try { mutateAsync } catch
 { applyServerErrors(form, error) }`; `isBusy = isSubmitting || isPending`.
 4. `ui/<x>-form.tsx`: `FormField`, `FormRootError`, nút khoá khi `isBusy`.
-5. Cần dialog: làm như `user-form-dialog.tsx` (hỏi lại khi đang sửa dở, không đóng khi đang gửi).
+5. Cần dialog: làm như `cancel-contract-dialog.tsx` (hỏi lại khi đang sửa dở, không đóng khi đang gửi).
 
 ## Xoá hoặc hành động nguy hiểm
 
