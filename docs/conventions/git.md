@@ -27,7 +27,8 @@ Hook: pre-commit chạy lint-staged; commit-msg chạy commitlint. Không dùng 
 
 ## Merge request
 
-- Tiêu đề đúng Conventional Commits (squash dùng nó làm commit message; CI kiểm tra).
+- Tiêu đề đúng Conventional Commits (squash dùng nó làm commit message; CI kiểm tra). Đổi tiêu
+  đề xong phải chạy pipeline mới.
 - Mô tả, link ticket, ảnh hoặc video khi đổi giao diện, checklist.
 - 1 approve; **2 approve** nếu chạm `shared/api/auth`, `app/` hoặc config build.
 - Nên dưới khoảng 400 dòng (không tính file sinh tự động).

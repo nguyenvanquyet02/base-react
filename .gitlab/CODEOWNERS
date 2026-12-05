@@ -1,0 +1,17 @@
+# Thay @your-group/tech-leads bằng group thật. Bắt buộc code owner approve cần GitLab Premium;
+# bản Free chỉ hiển thị người phụ trách.
+
+/src/app/                 @your-group/tech-leads
+/src/shared/api/          @your-group/tech-leads
+/src/shared/ui/           @your-group/tech-leads
+/docker/                  @your-group/tech-leads
+/.gitlab/                 @your-group/tech-leads
+/.claude/                 @your-group/tech-leads
+/.gitlab-ci.yml           @your-group/tech-leads
+/Dockerfile               @your-group/tech-leads
+/package.json             @your-group/tech-leads
+/pnpm-workspace.yaml      @your-group/tech-leads
+/*.config.ts              @your-group/tech-leads
+/*.config.js              @your-group/tech-leads
+/tsconfig*.json           @your-group/tech-leads
+/CLAUDE.md                @your-group/tech-leads

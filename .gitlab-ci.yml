@@ -1,0 +1,99 @@
+# Pipeline: lint → steiger → format → typecheck → test (coverage) → build.
+# E2E chạy theo lịch (nightly), khi gắn tag, trên merge request vào main, hoặc chạy tay.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
+
+stages:
+  - check
+  - test
+  - build
+  - e2e
+
+default:
+  image: node:24.15.0-bookworm
+  interruptible: true
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store/
+  before_script:
+    - corepack enable
+    - pnpm config set store-dir "$CI_PROJECT_DIR/.pnpm-store"
+    - pnpm install --frozen-lockfile
+
+variables:
+  CI: 'true'
+
+# Squash merge dùng tiêu đề merge request làm commit message.
+# Đổi tiêu đề xong phải chạy pipeline MỚI: retry job vẫn giữ tiêu đề cũ.
+mr-title:
+  stage: check
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - |
+      printf '%s\n' "${CI_MERGE_REQUEST_TITLE#Draft: }" | pnpm exec commitlint
+
+lint:
+  stage: check
+  script:
+    - pnpm lint
+    - pnpm steiger
+    - pnpm format:check
+
+typecheck:
+  stage: check
+  script:
+    - pnpm typecheck
+
+test:
+  stage: test
+  script:
+    - pnpm test:coverage --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml
+  coverage: '/Lines\s*:\s*(\d+(?:\.\d+)?)%/'
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - coverage/
+    reports:
+      junit: test-results/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+
+build:
+  stage: build
+  script:
+    - pnpm build
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - dist/
+
+e2e:
+  stage: e2e
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_TAG
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+    - when: manual
+      allow_failure: true
+  script:
+    - pnpm exec playwright install --with-deps chromium
+    - pnpm e2e
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - playwright-report/
+      - test-results/
+    reports:
+      junit: test-results/e2e-junit.xml

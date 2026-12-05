@@ -5,6 +5,7 @@ import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
+import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -24,6 +25,31 @@ function removeMockWorker(): Plugin {
   };
 }
 
+/**
+ * Thư viện nền tải ngay từ đầu, tách riêng để trình duyệt cache được qua các lần deploy.
+ * Không gom mọi thứ trong node_modules: thư viện chỉ trang con dùng phải ở lại chunk của trang.
+ */
+const VENDOR_GROUPS = [
+  { name: 'react', packages: ['react', 'react-dom', 'scheduler'] },
+  {
+    name: 'tanstack',
+    packages: [
+      '@tanstack/history',
+      '@tanstack/query-core',
+      '@tanstack/react-query',
+      '@tanstack/react-router',
+      '@tanstack/router-core',
+      '@tanstack/react-store',
+      '@tanstack/store',
+    ],
+  },
+  { name: 'zod', packages: ['zod'] },
+  { name: 'i18n', packages: ['i18next', 'react-i18next'] },
+].map(({ name, packages }) => ({
+  name,
+  test: new RegExp(`node_modules[\\\\/](${packages.join('|')})[\\\\/]`),
+}));
+
 export default defineConfig(({ mode }) => {
   // Backend thật khi tắt mock: đặt VITE_PROXY_TARGET trong .env.local để tránh CORS khi dev
   const proxyTarget = loadEnv(mode, fromRoot('.'), 'VITE_').VITE_PROXY_TARGET;
@@ -41,6 +67,8 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       // Bản build cho E2E (`--mode e2e`) chạy với backend giả nên cần giữ service worker
       ...(mode === 'e2e' ? [] : [removeMockWorker()]),
+      // `pnpm analyze`: xem thành phần của từng chunk trong stats.html
+      ...(mode === 'analyze' ? [visualizer({ filename: 'stats.html', gzipSize: true })] : []),
     ],
     resolve: {
       alias: {
@@ -51,7 +79,10 @@ export default defineConfig(({ mode }) => {
     build: {
       // Slice export qua index.ts (barrel). Không có tuỳ chọn này, trang nào có bản dịch được
       // app import tĩnh sẽ bị gộp hết vào chunk chính. Đi cùng `sideEffects` trong package.json.
-      rolldownOptions: { experimental: { lazyBarrel: true } },
+      rolldownOptions: {
+        experimental: { lazyBarrel: true },
+        output: { codeSplitting: { groups: VENDOR_GROUPS } },
+      },
     },
     server: {
       port: 5173,

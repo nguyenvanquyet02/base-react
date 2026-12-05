@@ -1,0 +1,16 @@
+.git
+.gitlab
+.husky
+.claude
+.vscode
+.tanstack
+node_modules
+dist
+dist-e2e
+coverage
+test-results
+playwright-report
+stats.html
+*.log
+.env.local
+.env.*.local

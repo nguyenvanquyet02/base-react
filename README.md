@@ -62,6 +62,39 @@ nhận:
 > Cookie `Secure` và Web Locks cần **https** hoặc `localhost`. Mở app qua `http://<địa-chỉ-IP>`
 > sẽ không giữ được phiên đúng cách.
 
+## Triển khai
+
+Build một lần, chạy ở nhiều môi trường:
+
+```bash
+docker build -t base-fe .
+docker run -p 8080:8080 -e APP_NAME="Admin (staging)" -e API_URL="/api" base-fe
+```
+
+| Biến              | Ý nghĩa                                                                   | Để trống        |
+| ----------------- | ------------------------------------------------------------------------- | --------------- |
+| `APP_NAME`        | Tên hiển thị                                                              | `Base Admin`    |
+| `API_URL`         | Base URL của API                                                          | `/api`          |
+| `CSP_CONNECT_SRC` | Origin API được phép gọi nếu khác origin, ví dụ `https://api.example.com` | chỉ cùng origin |
+
+- nginx trong image chỉ phục vụ file tĩnh. `/api` cần được ingress hoặc reverse proxy chuyển tới
+  backend **cùng site** với frontend.
+- Chạy sau HTTPS: cookie `Secure` và Web Locks cần ngữ cảnh bảo mật. HSTS đặt ở tầng kết thúc
+  TLS.
+- Sửa inline script trong `index.html` thì cập nhật hash CSP trong
+  `docker/nginx/default.conf.template` (test sẽ báo giá trị cần dùng).
+- `pnpm analyze` tạo `stats.html` để xem kích thước các chunk.
+
+## Thiết lập GitLab (một lần)
+
+1. Bảo vệ nhánh `main` và `develop`: không push thẳng, pipeline phải pass.
+2. Merge requests: squash commit message đặt là `%{title}`; merge `develop` → `main` không
+   squash.
+3. Thay `@your-group/tech-leads` trong [.gitlab/CODEOWNERS](.gitlab/CODEOWNERS). Bắt buộc code
+   owner và 2 approve cho phần nhạy cảm cần GitLab Premium.
+4. Tạo pipeline schedule hằng đêm trên `develop` để chạy E2E.
+5. Cài Renovate (cấu hình sẵn trong `renovate.json`).
+
 ## Cấu trúc
 
 ```

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits", ":pinAllExceptPeerDependencies"],
+  "baseBranchPatterns": ["develop"],
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 5,
+  "packageRules": [
+    {
+      "description": "Giữ TypeScript 6 cho tới khi typescript-eslint hỗ trợ 7 (docs/adr/0007)",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "Node 24 LTS: đổi .nvmrc, engines, Dockerfile và CI cùng lúc",
+      "matchPackageNames": ["node"],
+      "allowedVersions": "<25",
+      "groupName": "node"
+    },
+    { "matchPackageNames": ["@tanstack/**"], "groupName": "tanstack" },
+    { "matchPackageNames": ["tailwindcss", "@tailwindcss/**"], "groupName": "tailwind" },
+    {
+      "matchPackageNames": ["eslint", "@eslint/**", "eslint-**", "typescript-eslint"],
+      "groupName": "lint"
+    },
+    {
+      "description": "Phiên bản Playwright của thư viện và trình duyệt phải đi cùng nhau",
+      "matchPackageNames": ["@playwright/test", "playwright"],
+      "groupName": "playwright"
+    }
+  ]
+}

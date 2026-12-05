@@ -1,0 +1,45 @@
+# Mẫu cấu hình nginx. Image gốc thay ${CSP_CONNECT_SRC} bằng biến môi trường khi khởi động;
+# các biến của nginx như $uri được giữ nguyên.
+
+# env.js, index.html: luôn hỏi lại server. File trong assets có hash trong tên: cache lâu dài.
+map $uri $cache_control {
+    default      "no-cache";
+    ~^/assets/   "public, max-age=31536000, immutable";
+}
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # add_header chỉ khai ở đây: khai thêm trong location sẽ làm mất toàn bộ header bên dưới.
+    add_header Cache-Control $cache_control;
+    # Hash là của inline script chống nháy màu trong index.html (có test kiểm tra).
+    # Radix và sonner cần style inline. API khác origin: khai ở CSP_CONNECT_SRC.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-Yqs5Hb0bnkT3CopW4oOLNOiHUncNZsIxlxCQRtptgVQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${CSP_CONNECT_SRC}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+
+    # File asset không tồn tại phải là 404, không được trả index.html
+    location /assets/ {
+        try_files $uri =404;
+    }
+
+    # API thường được ingress hoặc reverse proxy chuyển tới backend trước khi vào đây. Nếu lọt
+    # tới nginx này thì trả 404 thay vì trả index.html.
+    location /api/ {
+        return 404;
+    }
+
+    # SPA: mọi đường dẫn khác do router phía client xử lý
+    location / {
+        try_files $uri /index.html;
+    }
+}
