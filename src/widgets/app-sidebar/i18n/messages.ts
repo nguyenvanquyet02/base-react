@@ -3,14 +3,12 @@ import { defineMessages } from '@/shared/i18n';
 export const navigationMessages = defineMessages(
   {
     groupLabel: 'Quản trị',
-    dashboard: 'Tổng quan',
-    users: 'Người dùng',
+    contracts: 'Hợp đồng',
     designSystem: 'Design system',
   },
   {
     groupLabel: 'Administration',
-    dashboard: 'Dashboard',
-    users: 'Users',
+    contracts: 'Contracts',
     designSystem: 'Design system',
   },
 );

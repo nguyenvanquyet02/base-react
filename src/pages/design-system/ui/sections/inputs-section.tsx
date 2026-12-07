@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Calendar } from '@/shared/ui/calendar';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Command, CommandInput, CommandItem, CommandList } from '@/shared/ui/command';
+import { DateRangePicker, type DateRangeValue } from '@/shared/ui/date-range-picker';
 import { Field, FieldDescription, FieldLabel } from '@/shared/ui/field';
 import { Input } from '@/shared/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/ui/input-group';
@@ -20,6 +21,7 @@ export function InputsSection() {
   const { t } = useTranslation('designSystem');
   const [keyword, setKeyword] = useState('');
   const [date, setDate] = useState<Date | undefined>();
+  const [range, setRange] = useState<DateRangeValue>({ from: undefined, to: undefined });
 
   return (
     <Section id="inputs">
@@ -83,6 +85,9 @@ export function InputsSection() {
             <CommandItem>{t('sample.remove')}</CommandItem>
           </CommandList>
         </Command>
+      </Demo>
+      <Demo id="dateRangePicker">
+        <DateRangePicker label={t('sample.date')} value={range} onValueChange={setRange} />
       </Demo>
       <Demo id="calendar">
         <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-md border" />

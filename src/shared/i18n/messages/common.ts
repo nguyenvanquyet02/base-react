@@ -23,6 +23,18 @@ export const commonMessages = defineMessages(
       noResults: 'Không tìm thấy kết quả',
       loadError: 'Không tải được danh sách',
       pickDate: 'Chọn ngày',
+      timeOf: 'Giờ của {{label}}',
+    },
+    range: {
+      from: 'Từ {{date}}',
+      to: 'Đến {{date}}',
+      clear: 'Xoá {{label}}',
+    },
+    unsaved: {
+      title: 'Rời trang khi chưa lưu?',
+      description: 'Các thay đổi chưa lưu sẽ bị mất.',
+      stay: 'Ở lại',
+      leave: 'Rời trang',
     },
     states: {
       loading: 'Đang tải...',
@@ -51,6 +63,18 @@ export const commonMessages = defineMessages(
       noResults: 'No results found',
       loadError: 'Could not load the list',
       pickDate: 'Pick a date',
+      timeOf: 'Time of {{label}}',
+    },
+    range: {
+      from: 'From {{date}}',
+      to: 'To {{date}}',
+      clear: 'Clear {{label}}',
+    },
+    unsaved: {
+      title: 'Leave without saving?',
+      description: 'Your unsaved changes will be lost.',
+      stay: 'Stay',
+      leave: 'Leave page',
     },
     states: {
       loading: 'Loading...',

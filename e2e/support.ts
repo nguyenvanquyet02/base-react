@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 
 import { MOCK_KEYS } from '../mocks/db/keys';
 
-export type DemoUser = 'admin' | 'staff' | 'guest';
+export type DemoUser = 'admin' | 'staff' | 'sales' | 'guest';
 
 const PASSWORD = 'Password123';
 
@@ -18,7 +18,7 @@ export async function submitLogin(page: Page, who: DemoUser = 'admin'): Promise<
 export async function login(page: Page, who: DemoUser = 'admin'): Promise<void> {
   await page.goto('/login');
   await submitLogin(page, who);
-  await expect(heading(page, 'Tổng quan')).toBeVisible();
+  await expect(heading(page, who === 'guest' ? /403/ : 'Hợp đồng')).toBeVisible();
 }
 
 export async function logout(page: Page): Promise<void> {

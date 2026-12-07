@@ -3,9 +3,9 @@
 React 19 + TypeScript strict, Vite, TanStack Router/Query/Table, shadcn/ui, Tailwind v4,
 React Hook Form + Zod v4, Zustand, i18next (vi mặc định, en). Kiến trúc Feature-Sliced Design.
 
-**Module mẫu: `users`.** Khi làm việc mới, mở module này và làm giống nó:
-`entities/user`, `features/user-upsert`, `features/user-delete`, `pages/user-list`,
-`pages/user-detail`, `pages/user-new`, `app/routes/_app/users/`, `mocks/handlers/users.ts`.
+**Module mẫu: `contracts`.** Khi làm việc mới, mở module này và làm giống nó:
+`entities/contract`, `features/contract-upsert`, `pages/contract-list`, `pages/contract-detail`,
+`pages/contract-new`, `app/routes/_app/contracts/`, `mocks/handlers/contracts.ts`.
 
 ## Lệnh
 
@@ -18,7 +18,8 @@ React Hook Form + Zod v4, Zustand, i18next (vi mặc định, en). Kiến trúc 
 | `pnpm gen:api`                  | Sinh lại type từ `openapi/openapi.yaml`          |
 
 Tài khoản mock (mật khẩu `Password123`): `admin@example.com` (đủ quyền),
-`staff@example.com` (chỉ xem), `guest@example.com` (không có quyền).
+`staff@example.com` (chỉ xem), `sales@example.com` (tạo, sửa hợp đồng; không duyệt, huỷ),
+`guest@example.com` (không có quyền).
 
 ## Kiến trúc
 

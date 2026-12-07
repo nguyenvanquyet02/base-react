@@ -8,14 +8,14 @@ Dự án theo Feature-Sliced Design v2.1, cách "pages-first".
 app → pages → widgets → features → entities → shared
 ```
 
-| Tầng       | Chứa gì                                             | Ví dụ                     |
-| ---------- | --------------------------------------------------- | ------------------------- |
-| `app`      | Khởi động, provider, router, wiring, style toàn cục | `app/setup`, `app/routes` |
-| `pages`    | Một màn hình và mọi thứ chỉ nó dùng                 | `pages/user-list`         |
-| `widgets`  | Khối UI lớn dùng ở nhiều trang                      | `widgets/app-sidebar`     |
-| `features` | Hành động người dùng dùng ở nhiều nơi               | `features/user-upsert`    |
-| `entities` | Khái niệm nghiệp vụ: type, API, query, UI hiển thị  | `entities/user`           |
-| `shared`   | Không biết gì về nghiệp vụ                          | `shared/ui`, `shared/api` |
+| Tầng       | Chứa gì                                             | Ví dụ                      |
+| ---------- | --------------------------------------------------- | -------------------------- |
+| `app`      | Khởi động, provider, router, wiring, style toàn cục | `app/setup`, `app/routes`  |
+| `pages`    | Một màn hình và mọi thứ chỉ nó dùng                 | `pages/contract-list`      |
+| `widgets`  | Khối UI lớn dùng ở nhiều trang                      | `widgets/app-sidebar`      |
+| `features` | Hành động người dùng dùng ở nhiều nơi               | `features/contract-upsert` |
+| `entities` | Khái niệm nghiệp vụ: type, API, query, UI hiển thị  | `entities/contract`        |
+| `shared`   | Không biết gì về nghiệp vụ                          | `shared/ui`, `shared/api`  |
 
 `pages`, `widgets`, `features`, `entities` chia thành **slice** (thư mục con). `app` và `shared`
 chia theo **segment**.

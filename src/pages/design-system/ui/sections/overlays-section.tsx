@@ -65,6 +65,7 @@ export function OverlaysSection() {
           }}
         />
       </Demo>
+      <Demo id="unsavedChangesGuard" />
       <Demo id="alertDialog" />
       <Demo id="sheet">
         <Sheet>

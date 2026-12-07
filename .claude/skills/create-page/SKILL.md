@@ -1,24 +1,24 @@
 ---
 name: create-page
-description: Tạo trang mới gồm route, search params trên URL, page và bảng dữ liệu theo mẫu pages/user-list. Dùng khi thêm màn hình danh sách, chi tiết hoặc tạo mới.
+description: Tạo trang mới gồm route, search params trên URL, page và bảng dữ liệu theo mẫu pages/contract-list. Dùng khi thêm màn hình danh sách, chi tiết hoặc tạo mới.
 ---
 
 # Tạo trang
 
 Khuôn mẫu:
 
-| Loại trang | Route                               | Page                |
-| ---------- | ----------------------------------- | ------------------- |
-| Danh sách  | `app/routes/_app/users/index.tsx`   | `pages/user-list`   |
-| Chi tiết   | `app/routes/_app/users/$userId.tsx` | `pages/user-detail` |
-| Tạo mới    | `app/routes/_app/users/new.tsx`     | `pages/user-new`    |
+| Loại trang | Route                                    | Page                    |
+| ---------- | ---------------------------------------- | ----------------------- |
+| Danh sách  | `app/routes/_app/contracts/index.tsx`    | `pages/contract-list`   |
+| Chi tiết   | `app/routes/_app/contracts/$contractId/` | `pages/contract-detail` |
+| Tạo mới    | `app/routes/_app/contracts/new.tsx`      | `pages/contract-new`    |
 
 ## Các bước
 
 1. `pages/<tên>/`: `ui/<tên>-page.tsx`, `model/`, `i18n/messages.ts`, `index.ts`.
 2. Trang danh sách:
    - `model/search-schema.ts`: `z.object({ ...tableSearchShape, <filter>, sortBy: z.enum(...) })`,
-     mọi filter có `.optional().catch(undefined)`; hàm chọn tham số API (như `toUserListParams`).
+     mọi filter có `.optional().catch(undefined)`; hàm chọn tham số API (như `toContractListParams`).
    - `model/use-<x>-list.ts`: `useQuery` + `useTableSearch` (không truyền `total` khi
      `isPlaceholderData`).
    - Cột: `createDataTableColumnHelper`; cột sort được đặt `enableSorting: true`, `id` trùng
@@ -37,7 +37,7 @@ Khuôn mẫu:
 
 ## Test
 
-Thêm test tích hợp như `tests/users.test.tsx`: URL mặc định sạch, mở URL có filter ra đúng kết
+Thêm test tích hợp như `tests/contracts.test.tsx`: URL mặc định sạch, mở URL có filter ra đúng kết
 quả, người thiếu quyền bị chuyển sang `/403`.
 
 ## Kiểm tra

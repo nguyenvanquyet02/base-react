@@ -1,11 +1,11 @@
 ---
 name: create-entity
-description: Tạo entity mới (type, API, query, mapper, UI hiển thị) trong src/entities theo mẫu entities/user. Dùng khi thêm một khái niệm nghiệp vụ mới như Order, Product, Department.
+description: Tạo entity mới (type, API, query, mapper, UI hiển thị) trong src/entities theo mẫu entities/contract. Dùng khi thêm một khái niệm nghiệp vụ mới như Order, Product, Department.
 ---
 
 # Tạo entity
 
-Khuôn mẫu: `src/entities/user`. Mở các file đó và làm cùng cấu trúc.
+Khuôn mẫu: `src/entities/contract`. Mở các file đó và làm cùng cấu trúc.
 
 ## Trước khi làm
 

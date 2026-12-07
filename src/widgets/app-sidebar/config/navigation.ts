@@ -1,6 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router';
 import i18n from 'i18next';
-import { LayoutDashboardIcon, type LucideIcon, PaletteIcon, UsersIcon } from 'lucide-react';
+import { FileTextIcon, type LucideIcon, PaletteIcon } from 'lucide-react';
 
 import type { RequiredPermission } from '@/entities/session';
 
@@ -17,12 +17,11 @@ export type NavigationItem = {
 
 /** Menu của sidebar. Thêm trang mới thì khai báo ở đây. */
 export const NAVIGATION: readonly NavigationItem[] = [
-  { to: ROUTES.home, label: () => i18n.t('navigation:dashboard'), icon: LayoutDashboardIcon },
   {
-    to: ROUTES.users,
-    label: () => i18n.t('navigation:users'),
-    icon: UsersIcon,
-    permission: 'user.read',
+    to: ROUTES.contracts,
+    label: () => i18n.t('navigation:contracts'),
+    icon: FileTextIcon,
+    permission: 'contract.read',
   },
   // Chỉ dành cho đội phát triển, khớp với beforeLoad của route
   ...(isDevBuild

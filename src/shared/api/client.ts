@@ -1,4 +1,4 @@
-import axios, { type AxiosRequestConfig, isCancel } from 'axios';
+import axios, { type AxiosRequestConfig, isAxiosError, isCancel } from 'axios';
 import i18n from 'i18next';
 
 import { env } from '@/shared/config';
@@ -22,6 +22,19 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+/** Request tải file nhận cả body lỗi dưới dạng Blob: đọc lại thành JSON để giữ message server. */
+async function readBlobBody(error: unknown): Promise<unknown> {
+  if (isAxiosError(error) && error.response && error.response.data instanceof Blob) {
+    const text = await error.response.data.text();
+    try {
+      error.response.data = JSON.parse(text) as unknown;
+    } catch {
+      // Body không phải JSON (trang lỗi của proxy): toAppError tự dùng mã theo HTTP status
+    }
+  }
+  return error;
+}
+
 /** Cách gọi API duy nhất của ứng dụng: trả về body, mọi lỗi là AppError. */
 // TResponse là khai báo của người gọi về body trả về (lấy từ type sinh bởi OpenAPI)
 
@@ -32,6 +45,6 @@ export async function request<TResponse>(config: AxiosRequestConfig): Promise<TR
   } catch (error) {
     // Giữ nguyên lỗi huỷ request để TanStack Query nhận ra
     if (isCancel(error)) throw error;
-    throw toAppError(error);
+    throw toAppError(await readBlobBody(error));
   }
 }

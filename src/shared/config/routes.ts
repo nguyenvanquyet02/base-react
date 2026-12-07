@@ -3,7 +3,7 @@ export const ROUTES = {
   home: '/',
   login: '/login',
   forbidden: '/403',
-  users: '/users',
-  userNew: '/users/new',
+  contracts: '/contracts',
+  contractNew: '/contracts/new',
   designSystem: '/design-system',
 } as const;

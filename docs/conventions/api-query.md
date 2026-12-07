@@ -1,6 +1,6 @@
 # API và TanStack Query
 
-Mẫu: `entities/user`.
+Mẫu: `entities/contract`.
 
 ## Luồng dữ liệu
 
@@ -31,7 +31,7 @@ openapi.yaml ──gen:api──▶ DTO (ApiSchemas) ──mapper──▶ domai
 ## Mutation
 
 - Thành công: `setQueryData` chi tiết, `invalidateQueries` danh sách.
-- Optimistic chỉ cho thao tác nhẹ, phải có rollback (xem `use-toggle-user-status.ts`).
+- Optimistic chỉ cho thao tác nhẹ, phải có rollback.
 - Đăng xuất hoặc đổi người dùng thì `queryClient.clear()` (đã làm sẵn).
 
 ## Lỗi

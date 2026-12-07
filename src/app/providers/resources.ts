@@ -1,19 +1,19 @@
-import { dashboardMessages } from '@/pages/dashboard';
+import { contractDetailMessages } from '@/pages/contract-detail';
+import { contractEditMessages } from '@/pages/contract-edit';
+import { contractListMessages } from '@/pages/contract-list';
+import { contractNewMessages } from '@/pages/contract-new';
 import { designSystemMessages } from '@/pages/design-system';
 import { errorPagesMessages } from '@/pages/errors';
 import { loginPageMessages } from '@/pages/login';
-import { userListMessages } from '@/pages/user-list';
-import { userNewMessages } from '@/pages/user-new';
 
 import { navigationMessages } from '@/widgets/app-sidebar';
 
 import { authMessages } from '@/features/auth';
+import { contractUpsertMessages } from '@/features/contract-upsert';
 import { languageSwitcherMessages } from '@/features/language-switcher';
 import { themeSwitcherMessages } from '@/features/theme-switcher';
-import { userDeleteMessages } from '@/features/user-delete';
-import { userUpsertMessages } from '@/features/user-upsert';
 
-import { userMessages } from '@/entities/user';
+import { contractMessages } from '@/entities/contract';
 
 import {
   commonMessages,
@@ -42,16 +42,16 @@ export const resources = buildResources({
   errors: errorMessages,
   validation: validationMessages,
   errorPages: errorPagesMessages,
-  dashboard: dashboardMessages,
   designSystem: designSystemMessages,
   navigation: navigationMessages,
   themeSwitcher: themeSwitcherMessages,
   auth: authMessages,
   login: loginPageMessages,
-  user: userMessages,
-  userList: userListMessages,
-  userNew: userNewMessages,
-  userUpsert: userUpsertMessages,
-  userDelete: userDeleteMessages,
+  contract: contractMessages,
+  contractList: contractListMessages,
+  contractNew: contractNewMessages,
+  contractEdit: contractEditMessages,
+  contractDetail: contractDetailMessages,
+  contractUpsert: contractUpsertMessages,
   languageSwitcher: languageSwitcherMessages,
 });

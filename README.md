@@ -14,13 +14,14 @@ pnpm install
 pnpm dev               # http://localhost:5173, chạy với backend giả, không cần backend thật
 ```
 
-| Tài khoản (mật khẩu `Password123`) | Quyền                         |
-| ---------------------------------- | ----------------------------- |
-| `admin@example.com`                | Xem, tạo, sửa, xoá người dùng |
-| `staff@example.com`                | Chỉ xem                       |
-| `guest@example.com`                | Không có quyền nào            |
+| Tài khoản (mật khẩu `Password123`) | Quyền                      |
+| ---------------------------------- | -------------------------- |
+| `admin@example.com`                | Đủ quyền với hợp đồng      |
+| `staff@example.com`                | Chỉ xem                    |
+| `sales@example.com`                | Tạo, sửa; không duyệt, huỷ |
+| `guest@example.com`                | Không có quyền nào         |
 
-Dữ liệu giả lưu trong `localStorage`; xoá key `mock:users` để về dữ liệu gốc.
+Dữ liệu giả lưu trong `localStorage`; xoá key `mock:contracts:v2` để về dữ liệu gốc.
 
 ## Lệnh
 
@@ -56,7 +57,7 @@ nhận:
 3. 401 khi access token thiếu hoặc hết hạn; 403 khi thiếu quyền.
 4. Lỗi dạng `{ code, message, fieldErrors? }`; danh sách dạng
    `{ data, meta: { page, pageSize, total } }`; `message` theo `Accept-Language`.
-5. `/me` trả `permissions` (ví dụ `user.read`). Backend phải tự chặn quyền.
+5. `/me` trả `permissions` (ví dụ `contract.read`). Backend phải tự chặn quyền.
 6. Có Swagger/OpenAPI thì thay file trên và chạy `pnpm gen:api`.
 
 > Cookie `Secure` và Web Locks cần **https** hoặc `localhost`. Mở app qua `http://<địa-chỉ-IP>`
@@ -113,9 +114,9 @@ docs           kiến trúc, convention, ADR
 ## Làm tính năng đầu tiên (dev mới)
 
 1. Đọc [CLAUDE.md](CLAUDE.md) (10 phút) và [docs/architecture.md](docs/architecture.md).
-2. Chạy app, đăng nhập `admin`, dùng thử trang Người dùng.
-3. Đọc module mẫu theo thứ tự: `entities/user` → `app/routes/_app/users/index.tsx` →
-   `pages/user-list` → `features/user-upsert`.
+2. Chạy app, đăng nhập `admin`, dùng thử trang Hợp đồng.
+3. Đọc module mẫu theo thứ tự: `entities/contract` → `app/routes/_app/contracts/index.tsx` →
+   `pages/contract-list` → `features/contract-upsert`.
 4. Làm một module CRUD mới theo các skill trong [.claude/skills/](.claude/skills/):
    [entity](.claude/skills/create-entity/SKILL.md) →
    [page](.claude/skills/create-page/SKILL.md) →

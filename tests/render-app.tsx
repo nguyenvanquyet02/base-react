@@ -14,7 +14,7 @@ import { tokenStore } from '@/shared/api';
 import { MOCK_ACCOUNTS } from '@mocks/db/accounts';
 import { mockSession } from '@mocks/db/auth-session';
 
-export type DemoUser = 'admin' | 'staff' | 'guest';
+export type DemoUser = 'admin' | 'staff' | 'sales' | 'guest';
 
 /** Giả lập trình duyệt đang có cookie refresh token của tài khoản này. */
 export function haveSessionCookie(who: DemoUser): void {

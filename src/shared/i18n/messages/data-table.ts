@@ -8,10 +8,9 @@ export const dataTableMessages = defineMessages(
       rowsPerPage: 'Số dòng mỗi trang',
       range: '{{from}}–{{to}} trên {{total}}',
       page: 'Trang {{page}} / {{pageCount}}',
-      first: 'Trang đầu',
+      goTo: 'Đến trang {{page}}',
       previous: 'Trang trước',
       next: 'Trang sau',
-      last: 'Trang cuối',
     },
   },
   {
@@ -21,10 +20,9 @@ export const dataTableMessages = defineMessages(
       rowsPerPage: 'Rows per page',
       range: '{{from}}–{{to}} of {{total}}',
       page: 'Page {{page}} of {{pageCount}}',
-      first: 'First page',
+      goTo: 'Go to page {{page}}',
       previous: 'Previous page',
       next: 'Next page',
-      last: 'Last page',
     },
   },
 );

@@ -8,12 +8,12 @@ import { hasPermission } from './permissions';
 import type { Permission } from './types';
 
 describe('hasPermission', () => {
-  const granted: Permission[] = ['user.read', 'user.create'];
+  const granted: Permission[] = ['contract.read', 'contract.create'];
 
   it('cần đủ mọi quyền được yêu cầu', () => {
-    expect(hasPermission(granted, 'user.read')).toBe(true);
-    expect(hasPermission(granted, ['user.read', 'user.create'])).toBe(true);
-    expect(hasPermission(granted, ['user.read', 'user.delete'])).toBe(false);
+    expect(hasPermission(granted, 'contract.read')).toBe(true);
+    expect(hasPermission(granted, ['contract.read', 'contract.create'])).toBe(true);
+    expect(hasPermission(granted, ['contract.read', 'contract.cancel'])).toBe(false);
     expect(hasPermission([], [])).toBe(true);
   });
 });
@@ -29,7 +29,7 @@ describe('<Can>', () => {
     });
     render(
       <QueryClientProvider client={queryClient}>
-        <Can permission="user.delete" fallback={<span>không được</span>}>
+        <Can permission="contract.cancel" fallback={<span>không được</span>}>
           <span>được xoá</span>
         </Can>
       </QueryClientProvider>,
@@ -37,12 +37,12 @@ describe('<Can>', () => {
   }
 
   it('hiện nội dung khi có quyền', () => {
-    renderWithPermissions(['user.delete']);
+    renderWithPermissions(['contract.cancel']);
     expect(screen.getByText('được xoá')).toBeInTheDocument();
   });
 
   it('hiện fallback khi thiếu quyền', () => {
-    renderWithPermissions(['user.read']);
+    renderWithPermissions(['contract.read']);
     expect(screen.getByText('không được')).toBeInTheDocument();
   });
 });
