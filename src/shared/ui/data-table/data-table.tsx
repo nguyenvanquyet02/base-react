@@ -28,6 +28,7 @@ type DataTableProps<TData extends RowData> = {
   /** Phân trang phía server. `total` chưa có thì ẩn thanh phân trang. */
   pagination?: Omit<DataTablePaginationProps, 'total'> & { total: number | undefined };
   emptyState?: ReactNode;
+  onRowClick?: (row: TData) => void;
 };
 
 const SKELETON_ROWS = 5;
@@ -50,6 +51,7 @@ export function DataTable<TData extends RowData>({
   onSortChange,
   pagination,
   emptyState,
+  onRowClick,
 }: DataTableProps<TData>) {
   const { t } = useTranslation(['dataTable', 'common']);
   const sorting: SortingState = sort ? [{ id: sort.by, desc: sort.order === 'desc' }] : [];
@@ -96,7 +98,23 @@ export function DataTable<TData extends RowData>({
       );
     }
     return table.getRowModel().rows.map((row) => (
-      <TableRow key={row.id}>
+      <TableRow
+        key={row.id}
+        className={onRowClick ? 'cursor-pointer' : undefined}
+        onClick={
+          onRowClick
+            ? (e) => {
+                if (
+                  e.target instanceof Element &&
+                  e.target.closest('a, button, [role="button"], input, select, textarea')
+                ) {
+                  return;
+                }
+                onRowClick(row.original);
+              }
+            : undefined
+        }
+      >
         {row.getAllCells().map((cell) => (
           <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>
             <table.FlexRender cell={cell} />

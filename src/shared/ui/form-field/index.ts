@@ -3,6 +3,7 @@ export { FormCombobox } from './form-combobox';
 export { FormDatePicker } from './form-date-picker';
 export { FormDateTimePicker } from './form-date-time-picker';
 export { type FormControlProps, FormField } from './form-field';
+export { FormInput } from './form-input';
 export { FormNumberInput } from './form-number-input';
 export { FormRootError } from './form-root-error';
 export { FormSelect } from './form-select';

@@ -19,7 +19,8 @@ const route = getRouteApi('/_app/contracts/');
 export function ContractListPage() {
   const { t } = useTranslation('contractList');
   const search = route.useSearch();
-  const { query, table, total } = useContractList(search, route.useNavigate());
+  const navigate = route.useNavigate();
+  const { query, table, total } = useContractList(search, navigate);
   const columns = useContractColumns();
   const isFiltered = Boolean(search.q ?? search.status ?? search.signedFrom ?? search.signedTo);
 
@@ -73,6 +74,9 @@ export function ContractListPage() {
           onPageSizeChange: table.setPageSize,
         }}
         emptyState={isFiltered ? <StatusView title={t('noMatches')} /> : undefined}
+        onRowClick={(contract) =>
+          void navigate({ to: '/contracts/$contractId', params: { contractId: contract.id } })
+        }
       />
     </>
   );

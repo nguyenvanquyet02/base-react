@@ -3,6 +3,8 @@ import { Link } from '@tanstack/react-router';
 import { BanIcon, CheckIcon, PencilIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { ApproveContractDialog, CancelContractDialog } from '@/features/contract-actions';
+
 import {
   canApproveContract,
   canCancelContract,
@@ -12,9 +14,6 @@ import {
 import { Can } from '@/entities/session';
 
 import { Button } from '@/shared/ui/button';
-
-import { ApproveContractDialog } from './approve-contract-dialog';
-import { CancelContractDialog } from './cancel-contract-dialog';
 
 type OpenDialog = 'approve' | 'cancel' | null;
 
